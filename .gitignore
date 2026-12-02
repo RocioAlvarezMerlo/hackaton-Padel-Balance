@@ -1,0 +1,11 @@
+.env
+.env.*
+*credentials*.json
+*token*.json
+*service-account*.json
+*-key.json
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
