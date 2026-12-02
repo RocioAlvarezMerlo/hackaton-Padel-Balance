@@ -31,13 +31,13 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 Abrir el link en el celular, o `index.html` directo en el navegador. No hace falta instalar nada.
 
-En el celular, el botón **Demo** permite:
+El avatar de arriba a la derecha, que aparece en todas las pantallas, abre el menú de la cuenta:
 
-- cambiar de perfil (Nuevo, Habitual, De la casa);
-- simular el fin de un partido;
-- pasar al mostrador del club.
+- **Cambiar de cuenta** entre Ro Fernández (Nuevo), Mica Sosa (Habitual), Juli Romero (De la casa) y Club Tacurú (mostrador). Es el inicio de sesión simulado.
+- **Tema** claro, oscuro o el del sistema.
+- **Cerrar sesión**, y volver a entrar con cualquiera de las cuentas.
 
-En una computadora se ven el teléfono y el panel de demo lado a lado, y se pasa del jugador al club desde el selector "Pantalla".
+Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso del termómetro anímico.
 
 Para instalarla en el celular: menú del navegador > "Agregar a pantalla de inicio".
 
