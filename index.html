@@ -208,6 +208,8 @@ nav.tabs .badge{position:absolute;top:4px;left:50%;margin-left:4px;min-width:18p
 .tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line2)}
 .tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
+.tbl table.grid{table-layout:fixed}
+.tbl table.grid th:first-child{width:96px}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl .btn{min-height:40px;padding:0 12px;font-size:14px}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;margin:2px 4px 0 0;background:var(--salvia-t);color:var(--salvia-x)}
@@ -232,6 +234,7 @@ nav.tabs .badge{position:absolute;top:4px;left:50%;margin-left:4px;min-width:18p
 @media (max-width:900px){
   .wrap,.wrap.clubmode{grid-template-columns:minmax(0,1fr);gap:24px}
   .side{order:-1;max-width:none}
+  .wrap.clubmode .side{order:2}
   .phone{margin:auto}
 }
 /* En el celular la app ocupa toda la pantalla y los controles de demo van detrás del botón "Demo". */
@@ -242,7 +245,7 @@ nav.tabs .badge{position:absolute;top:4px;left:50%;margin-left:4px;min-width:18p
   .screen{width:100%;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:0}
   .side{display:none}
   body.demo-open .side{display:flex;position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--page);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .sideclose{display:inline-grid;align-self:flex-end}
+  .sideclose{display:inline-grid;align-self:flex-end;color:var(--page-fg);border-color:var(--page-fg)}
   .demobtn{display:block;position:fixed;z-index:15;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 6px 16px -8px #1c243066}
   body.clubmode .demobtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .clubp{border-radius:0;padding:20px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
@@ -501,7 +504,7 @@ function renderClub(){
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas y precios</button>
     <button role="tab" aria-selected="${S.ctab==="fijos"}" data-a="ctab" data-id="fijos">Turnos fijos (${S.fijos.length})</button>
-    <button role="tab" aria-selected="${S.ctab==="turnos"}" data-a="ctab" data-id="turnos">Turnos de Padel Balance</button>
+    <button role="tab" aria-selected="${S.ctab==="turnos"}" data-a="ctab" data-id="turnos">Turnos de la app</button>
     <button role="tab" aria-selected="${S.ctab==="cobros"}" data-a="ctab" data-id="cobros">Cobros pendientes${pend?` (${pend})`:""}</button>
    </div>
    ${({turnos:cTurnos,canchas:cCanchas,fijos:cFijos,cobros:cCobros})[S.ctab]()}`;
@@ -525,10 +528,10 @@ function cTurnos(){
      <p class="small" style="text-align:right">Total a cobrar: <b>${ars(tot)}</b>${t.cap-t.ppl.length>0?` · ${t.cap-t.ppl.length} lugar${t.cap-t.ppl.length>1?"es":""} sin cubrir`:""}</p></section>`}).join("")}`;
 }
 function cCanchas(){
-  const st={cq:"Turno de Padel Balance",pub:"Libre, publicada en Padel Balance",tel:"Reservada por otro medio",fijo:"Turno fijo"};
+  const st={cq:"Turno de la app",pub:"Libre",tel:"Reservada por otro medio",fijo:"Turno fijo"};
   const cell=g=>{
     const e=eff(g),t=g.tid&&S.turnos.find(x=>x.id===g.tid),f=fijoOf(g);
-    const act=e==="pub"?`<button class="btn" data-a="gset" data-id="${g.key}" data-st="tel">Reservada por otro medio</button>`
+    const act=e==="pub"?`<button class="btn" data-a="gset" data-id="${g.key}" data-st="tel">Marcar reservada</button>`
       :e==="tel"?`<button class="btn" data-a="gset" data-id="${g.key}" data-st="pub">Liberar</button>`
       :e==="fijo"?`<span>${esc(f.grupo)}</span>`
       :`<span>${t?`${t.ppl.length} de ${t.cap}. No se puede reservar por otro medio.`:""}</span>`;
@@ -536,7 +539,7 @@ function cCanchas(){
   };
   return `<section class="ct"><h3>Canchas</h3>
     <p class="small mut">Toda cancha libre se publica sola en Padel Balance. Si la reservan por teléfono, WhatsApp o en persona, marcala como reservada y desaparece de la app. Las canchas con turno fijo o con turno de Padel Balance quedan bloqueadas.</p>
-    ${GDAYS.map(d=>`<div class="tbl"><table><thead><tr><th>${d.day}</th><th>Cancha 1</th><th>Cancha 2</th><th>Cancha 3</th></tr></thead><tbody>
+    ${GDAYS.map(d=>`<div class="tbl"><table class="grid"><thead><tr><th>${d.day}</th><th>Cancha 1</th><th>Cancha 2</th><th>Cancha 3</th></tr></thead><tbody>
      ${HRS.map(([a,b])=>`<tr><td style="white-space:nowrap"><b>${a}</b><br><span class="mut">a ${b}</span></td>${[1,2,3].map(c=>cell(S.grid.find(g=>g.key===`tac|${d.dd}|${a}|${c}`))).join("")}</tr>`).join("")}
     </tbody></table></div>`).join("")}</section>
    <section class="ct"><h3>Precio por hora de cancha</h3>
