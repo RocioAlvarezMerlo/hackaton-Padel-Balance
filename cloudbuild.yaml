@@ -1,0 +1,33 @@
+# Se dispara con cada push a main: prueba la API, arma la imagen y la despliega en Cloud Run.
+steps:
+  - id: pruebas
+    name: python:3.12-slim
+    entrypoint: bash
+    args: ["-c", "pip install -q -r requirements.txt pytest==8.3.4 httpx==0.28.1 && python -m pytest -q tests"]
+  - id: imagen
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE}:${SHORT_SHA}", "-t", "${_IMAGE}:latest", "."]
+  - id: subir
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "--all-tags", "${_IMAGE}"]
+  - id: desplegar
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --service-account=padel-balance-run@${PROJECT_ID}.iam.gserviceaccount.com
+      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - --allow-unauthenticated
+      - --min-instances=0
+      - --max-instances=3
+      - --memory=512Mi
+substitutions:
+  _REGION: southamerica-east1
+  _SERVICE: padel-balance
+  _IMAGE: southamerica-east1-docker.pkg.dev/${PROJECT_ID}/padel-balance/app
+options:
+  logging: CLOUD_LOGGING_ONLY

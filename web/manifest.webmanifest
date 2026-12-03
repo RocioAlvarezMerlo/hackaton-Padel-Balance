@@ -1,0 +1,29 @@
+{
+  "name": "Padel Balance",
+  "short_name": "Padel Balance",
+  "lang": "es",
+  "description": "Pádel en tus horarios libres, en canchas de baja demanda.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3EFE9",
+  "theme_color": "#F3EFE9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

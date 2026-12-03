@@ -2,8 +2,9 @@
 
 Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sedentarismo laboral, el aislamiento y el burnout, que ataca la excusa más común para no jugar: "no tengo con quién".
 
-- **Jugadores (celular):** https://rocioalvarezmerlo.github.io/hackaton-Padel-Balance/
-- **Clubes (computadora):** https://rocioalvarezmerlo.github.io/hackaton-Padel-Balance/#club
+- **Jugadores (celular):** [URL de Cloud Run]
+- **Clubes (computadora):** [URL de Cloud Run]/club
+- **Versión de presentación, con explicación al costado:** https://rocioalvarezmerlo.github.io/hackaton-Padel-Balance/
 
 ## Qué hace
 
@@ -29,32 +30,46 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 ## Cómo probarla
 
-Abrir el link en el celular, o `index.html` directo en el navegador. No hace falta instalar nada.
+Abrí el link de jugadores en el celular y el de clubes en una computadora. Lo que hace uno aparece en el otro a los pocos segundos.
 
-En el celular, el botón **Demo** permite:
+El avatar de arriba a la derecha abre el menú de la cuenta:
 
-- cambiar de perfil (Nuevo, Habitual, De la casa);
-- simular el fin de un partido;
-- pasar al mostrador del club.
+- **Cambiar de cuenta** entre Ro Fernández (Nuevo), Mica Sosa (Habitual), Juli Romero (De la casa) y Club Tacurú. Es el inicio de sesión simulado.
+- **Tema** claro, oscuro o el del sistema.
+- **Cerrar sesión.** En la cuenta del club, además, **Restaurar datos de ejemplo**.
 
-En una computadora se ven el teléfono y el panel de demo lado a lado, y se pasa del jugador al club desde el selector "Pantalla".
+Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso del termómetro anímico.
 
 Para instalarla en el celular: menú del navegador > "Agregar a pantalla de inicio".
 
 ## Qué está simulado
 
-Es un prototipo de frontend, sin backend:
+- **Inicio de sesión:** no hay contraseñas. Se elige la cuenta desde el menú.
+- **Datos de ejemplo:** clubes, precios, personas e historial de cada cuenta. A partir de ahí, todo lo que se hace queda guardado.
+- **Calendario y avisos:** la conexión con el calendario, las notificaciones push y el reemplazo de un lugar están simulados.
+- **La fecha:** la demo transcurre el martes 1 de diciembre de 2026 a las 18 h.
 
-- **Datos:** turnos, clubes, precios y personas son de ejemplo. Viven en el navegador y se reinician al recargar la página.
-- **Sincronización:** jugador y club no se sincronizan entre dispositivos. El cruce entre los dos se ve en una misma pantalla.
-- **Calendario y avisos:** la conexión con el calendario, las notificaciones y el reemplazo de un lugar están simulados.
-
-## Tecnología
-
-HTML, CSS y JavaScript sin frameworks ni dependencias, en un solo archivo (`index.html`). Usa la tipografía Familjen Grotesk de Google Fonts. Se publica con GitHub Pages desde la rama `main`. El `manifest.webmanifest` permite instalarla como app.
+## Arquitectura
 
 ```
-index.html              la app completa: jugador, mostrador y panel de demo
-manifest.webmanifest    nombre, colores e íconos para instalarla
-icon.svg, icon-*.png    íconos
+celular / computadora ──> Cloud Run (Python, FastAPI) ──> Firestore
+                            sirve la web y la API
 ```
+
+- **Web** (`web/index.html`): HTML, CSS y JavaScript, sin frameworks. Calcula en pantalla precios, beneficios y niveles, y guarda cada cambio en la API. Cada 4 segundos trae lo que cambió en otro dispositivo.
+- **API** (`app/main.py`): `GET /api/state` devuelve los datos y `PUT /api/state` los guarda. Cada guardado es una transacción con número de versión: si dos personas guardan a la vez, la segunda recibe lo último en lugar de pisar al primero. Rechaza turnos con más jugadores que lugares, un jugador repetido o dos turnos en la misma cancha y horario.
+- **Firestore** (São Paulo): un documento por usuario, uno con los datos del club y uno de control de versión. Tiene protección contra borrado, copia diaria guardada 14 días y recuperación a cualquier momento de los últimos 7 días.
+- **Despliegue:** cada push a `main` dispara Cloud Build, que corre las pruebas, arma la imagen y la despliega en Cloud Run. Cloud Run usa una cuenta de servicio con acceso solo a Firestore, sin claves en el código.
+
+En producción, las reglas de precio y beneficios pasarían a la API, para que no se puedan alterar desde el navegador.
+
+```
+web/                    la app que sirve Cloud Run (jugador y mostrador)
+app/main.py             API y acceso a Firestore
+tests/                  pruebas de la API
+Dockerfile              imagen de Cloud Run
+cloudbuild.yaml         pruebas, imagen y despliegue
+index.html              versión de presentación para GitHub Pages
+```
+
+Para correrla en una computadora: `pip install -r requirements.txt` y `STORE=memory uvicorn app.main:app`, que guarda en memoria en lugar de Firestore.
