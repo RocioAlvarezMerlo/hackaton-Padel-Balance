@@ -734,7 +734,7 @@ function renderClub(){
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===MODE));
   const el=$("#clubp");el.hidden=MODE!=="club";if(MODE!=="club")return;
   const pend=ofClub(S.debts).filter(d=>d.st==="pend").length;
-  el.innerHTML=`<div class="between" style="align-items:flex-start;gap:12px"><div><p class="eyebrow">Mostrador · ${todayTxt()}</p><h1>${CL[CV].n}</h1><p class="small mut" style="margin-top:4px">3 canchas · adherido a Padel Balance</p></div><div style="flex:none">${meBtn()}</div></div>
+  el.innerHTML=`<div class="between" style="align-items:flex-start;gap:12px"><div><h1>${CL[CV].n}</h1><p class="eyebrow" style="margin-top:4px">Mostrador · ${todayTxt()}</p><p class="small mut" style="margin-top:2px">3 canchas · adherido a Padel Balance</p></div><div style="flex:none">${meBtn()}</div></div>
    ${S.menu?`<div class="clubmenu" role="dialog" aria-label="Tu cuenta">${menuHTML()}</div>`:""}
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas</button>
@@ -1134,8 +1134,9 @@ function vTurno(){
 function vOrganizar(){
   const o=S.org,H=hostSlots(),DD=HOST_ISO.filter(d=>H.some(x=>x.iso===d));
   if(!DD.includes(o.dd))o.dd=DD[0];
-  const HD=H.filter(x=>x.iso===o.dd);
+  const HD=H.filter(x=>x.iso===o.dd&&x.club===o.club);
   if(!HD.some(x=>x.key===o.key))o.key=HD[0]?.key;
+  const clubs=Object.keys(CL).map(c=>[c,H.filter(x=>x.iso===o.dd&&x.club===c).length]);
   const s=H.find(x=>x.key===o.key),need=o.cap-1-o.inv.length;
   const names=["vos",...o.inv.map(p=>first(p.n))];
   const summary=need<0?`El turno es de ${o.cap} y ya invitaste a ${o.inv.length}. Sacá a ${-need} o pasá a 6.`:need===0?`Ya están ${andList(names)}. El turno queda completo.`:`Ya ${names.length>1?"están":"estás"} ${andList(names)}. Vamos a buscar ${need} persona${need>1?"s":""} de tu nivel con ese horario libre.`;
@@ -1143,9 +1144,14 @@ function vOrganizar(){
    ${backBtn("Turnos")}
    <div><h1 class="t">Organizar un turno</h1><p class="mut" style="margin-top:6px">Canchas libres que coinciden con tu calendario.</p></div>
    <section><h2 class="s" style="margin-bottom:8px">Cuándo y dónde</h2>
-    ${DD.length?`<div class="seg" role="group" aria-label="Día" style="margin-bottom:10px">${DD.map(d=>`<button aria-pressed="${o.dd===d}" data-a="oday" data-id="${d}">${relDay(d)?relDay(d).replace(/^./,c=>c.toUpperCase()):dayInfo(d).dd}</button>`).join("")}</div>`:""}
+    ${DD.length?(()=>{const i=DD.indexOf(o.dd),pv=DD[i-1],nx=DD[i+1],arrow=(d,lbl,path)=>`<button class="btn line" style="min-width:44px;padding:0" data-a="oday" data-id="${d||""}" aria-label="${lbl}" ${d?"":"disabled"}>${svg(path,20)}</button>`;
+      return `<div class="row" role="group" aria-label="Día" style="gap:8px;align-items:center;margin-bottom:10px">${arrow(pv,"Día anterior",'<path d="M15 6l-6 6 6 6"/>')}
+       <div class="grow" style="text-align:center" aria-live="polite"><b style="font-size:17px">${dayInfo(o.dd).day}</b><br><span class="small mut">${relDay(o.dd)?relDay(o.dd).replace(/^./,c=>c.toUpperCase())+" · ":""}${i+1} de ${DD.length} días</span></div>
+       ${arrow(nx,"Día siguiente",'<path d="M9 6l6 6-6 6"/>')}</div>`})():""}
+    ${DD.length?`<div class="seg" role="group" aria-label="Club" style="margin-bottom:10px">${clubs.map(([c,n])=>`<button aria-pressed="${o.club===c}" data-a="oclub" data-id="${c}" ${n?"":"disabled"}>${CL[c].n}${n?"":" · sin canchas"}</button>`).join("")}</div>`:""}
+    ${DD.length&&!o.club?`<p class="small mut">Elegí un club para ver sus horarios y canchas libres ese día.</p>`:""}
     <div style="display:grid;gap:8px">
-    ${HD.length?HD.map(h=>`<button class="slotpick" aria-pressed="${o.key===h.key}" data-a="oslot" data-id="${h.key}"><b>${h.day}, ${h.ini} a ${h.fin}</b><span>${CL[h.club].n}, cancha ${h.cancha} · ${h.dem} demanda</span></button>`).join(""):`<p class="mut">Los clubes no tienen canchas publicadas en tus horarios libres.</p>`}
+    ${HD.length?HD.map(h=>`<button class="slotpick" aria-pressed="${o.key===h.key}" data-a="oslot" data-id="${h.key}"><b>${h.ini} a ${h.fin}</b><span>Cancha ${h.cancha} · ${h.dem} demanda</span></button>`).join(""):o.club||!DD.length?`<p class="mut">${DD.length?`${CL[o.club].n} no tiene canchas libres ese día en tus horarios.`:"Los clubes no tienen canchas publicadas en tus horarios libres."}</p>`:""}
    </div></section>
    <section><h2 class="s" style="margin-bottom:8px">Cuántos juegan</h2>
     <div class="seg" role="group" aria-label="Cantidad de jugadores"><button aria-pressed="${o.cap===4}" data-a="ocap" data-id="4">4</button><button aria-pressed="${o.cap===6}" data-a="ocap" data-id="6">6</button></div>
@@ -1550,10 +1556,11 @@ document.addEventListener("click",e=>{
    case "hsave":S.horarios=JSON.parse(JSON.stringify(S.hdraft));render();toast("Guardamos tus horarios. Ya ves los turnos que entran en ellos.");break;
    case "wtab":S.wtab=id;render(true);break;
    case "did":{const t=TIPS[S.tipI%TIPS.length];S.today++;t.walk?S.addWalk+=t.min:S.addPausa+=t.min;S.tipI++;render();toast(`Anotado. Suma ${t.min} minutos a tu semana.`);break}
-   case "organizar":S.org={key:null,cap:6,inv:[P("Pablo Ríos")]};go("organizar");break;
+   case "organizar":S.org={key:null,cap:6,inv:[]};go("organizar");break;
    case "again":S.org={key:null,cap:6,inv:S.p.group.map(n=>P(n))};go("organizar");break;
    case "oslot":S.org.key=id;render();break;
-   case "oday":S.org.dd=id;S.org.key=null;render();break;
+   case "oday":if(id){S.org.dd=id;S.org.key=null;render()}break;
+   case "oclub":S.org.club=id;S.org.key=null;render();break;
    case "ocap":S.org.cap=+id;render();break;
    case "orm":S.org.inv.splice(+id,1);render();break;
    case "oinv":{const i=S.org.inv.findIndex(x=>x.n===id);i>=0?S.org.inv.splice(i,1):S.org.inv.push(P(id));render();break}

@@ -119,12 +119,16 @@ test("organizar: ofrece los próximos días con fecha real, no solo dos", async 
   const a = await open();
   a.click('[data-a="acc"][data-id="nuevo"]');
   a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
-  const days = [...a.d.querySelectorAll('[data-a="oday"]')].map(b => b.dataset.id);
-  assert.ok(days.length >= 4, days.join(","));
-  const iso = days[days.length - 1], d = new Date(iso + "T12:00:00");
-  a.click(`[data-a="oday"][data-id="${iso}"]`);
+  const next = () => a.q('[data-a="oday"][aria-label="Día siguiente"]');
+  let steps = 0;
+  while (!next().disabled) { next().dispatchEvent(new a.w.MouseEvent("click", { bubbles: true })); steps++; }
+  assert.ok(steps >= 3, `solo ${steps + 1} días`);
+  const d = new Date(); d.setDate(d.getDate() + 4);
+  assert.equal(a.q('[data-a="oslot"]'), null, "sin club elegido no se muestran canchas");
+  a.click('[data-a="oclub"][data-id="tac"]');
   const slots = [...a.d.querySelectorAll('[data-a="oslot"]')].map(b => T(b.textContent));
-  assert.ok(slots.length && slots.every(t => t.includes(` ${d.getDate()},`)), slots.join(" | "));
+  assert.ok(a.text('[aria-label="Día"] [aria-live]').includes(` ${d.getDate()}`));
+  assert.ok(slots.length && slots.every(t => /Cancha \d/.test(t)), slots.join(" | "));
   assert.deepEqual(a.errors, []);
 });
 
@@ -132,14 +136,15 @@ test("quien organiza elige: cancelar el turno para todos o solo su lugar", async
   const a = await open();
   a.click('[data-a="acc"][data-id="nuevo"]');
   a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
-  a.click('[data-a="publish"]');
+  assert.equal(a.q('[data-a="orm"]'), null, "nadie invitado por defecto");
+  a.click('[data-a="oinv"]'); a.click('[data-a="oclub"]:not([disabled])'); a.click('[data-a="publish"]');
   a.click('[data-a="cancelask"]');
   assert.ok(a.q('[data-a="cancelall"]'));
   assert.match(a.text(), /Cancelar solo mi lugar/);
   const turno = a.text(".pad h1.t");
   a.click('[data-a="cancelall"]');
   assert.equal(a.q('[data-a="cancelall"]'), null);
-  a.click('[data-a="organizar"]');
+  a.click('[data-a="organizar"]'); a.click('[data-a="oclub"]:not([disabled])');
   assert.ok(a.text().includes(turno.split(" a ")[0]), "el horario vuelve a estar libre para organizar");
   assert.match(a.q("#toast").textContent, /Cancelaste el turno/);
   assert.deepEqual(a.errors, []);
@@ -162,7 +167,7 @@ test("avisos: turno nuevo en tus horarios, alguien se suma y alguien se baja de 
   const a = await open();
   a.click('[data-a="acc"][data-id="nuevo"]');
   a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
-  a.click('[data-a="publish"]');
+  a.click('[data-a="oclub"]:not([disabled])'); a.click('[data-a="publish"]');
   a.as("habitual"); a.click('[data-a="tab"][data-id="avisos"]');
   assert.match(a.text(), /Hay un turno en tus horarios libres/);
   const ver = [...a.d.querySelectorAll('#scroll [data-a="turno"]')].find(b => /Hay un turno en tus horarios/.test(b.closest(".av-item")?.textContent || ""));
