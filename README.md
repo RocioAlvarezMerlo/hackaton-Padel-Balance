@@ -8,7 +8,7 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 ## Qué hace
 
-**Para quien juega**, la app cruza sus horarios libres con las canchas libres de los clubes y le ofrece turnos en sus huecos. Los horarios se cargan a mano en una grilla semanal (Configuración) o se toman del calendario conectado. Puede sumarse a un turno armado, organizar uno propio e invitar a gente que use la app o no. También registra consejos para moverse durante el día y los minutos activos contra la meta de 150 de la OMS. Al terminar cada partido responde una encuesta corta de bienestar (emoción, cuerpo, lo social, desconexión del trabajo y si volvería con el grupo), y en Mi semana ve sus promedios por semana, mes y total.
+**Para quien juega**, la app cruza sus horarios libres con las canchas libres de los clubes y le ofrece turnos en sus huecos. Los horarios se cargan a mano en una grilla semanal (Configuración) o se toman del calendario conectado. Puede sumarse a un turno armado, organizar uno propio e invitar a gente que use la app o no. También registra consejos para moverse durante el día y los minutos activos contra la meta de 150 de la OMS. Al terminar cada partido responde una encuesta corta de bienestar (emoción, cuerpo, lo social, desconexión del trabajo y si volvería con el grupo), y en Mi semana ve sus promedios por semana, mes y total, con sus récords. En Nivel ve en qué nivel está en cada club, qué beneficios tiene y cuánto le falta para el próximo, incluidos los beneficios propios del club (por ejemplo, cuántos partidos le faltan para el próximo tubo de pelotas).
 
 **Para el club**, el mostrador (hay dos clubes de ejemplo: Club Tacurú y Pádel Costanera) muestra:
 
@@ -23,7 +23,7 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 - **Niveles por club:** Nuevo, Habitual (10 partidos) y De la casa (24). Cada club define sus beneficios; los valores de abajo son los de ejemplo.
 - **Primer partido gratis** si en el turno hay al menos 4 personas nuevas en el club.
-- **Paleta prestada** hasta 3 veces en los primeros 30 días.
+- **Paleta prestada** hasta 3 veces en los primeros 30 días. La app muestra cuántos préstamos quedan.
 - **Habitual:** un turno gratis al subir de nivel y prioridad en sus horarios.
 - **De la casa:** 15% de descuento en baja demanda y 5% en alta (18 a 22 h). Puede apadrinar turnos de principiantes.
 - **Cancelar con menos de 24 h:** se le abona al club el 50% de la parte, en persona o por transferencia, o se consigue reemplazo. Si no se paga en 7 días, se pierde la prioridad en los siguientes 10 turnos, en todos los clubes.
@@ -43,9 +43,13 @@ El avatar de arriba a la derecha abre el menú de la cuenta:
 - **Tema** claro, oscuro o el del sistema.
 - **Cerrar sesión.** En la cuenta del club, además, **Restaurar datos de ejemplo**.
 
+El botón Atrás del celular vuelve a la pantalla anterior y cierra menús y ventanas, en lugar de salir de la app. Los avisos de turnos que ya no existen no se muestran.
+
 Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso para responder la encuesta de bienestar.
 
 Para instalarla en el celular está el botón **Instalar la app en el celular**, en la pantalla inicial y en el menú de la cuenta. En Chrome o Edge para Android la instala con un toque; en iPhone muestra los pasos de Safari (Compartir > Agregar a inicio). Si ya está instalada, avisa que se abre desde el ícono.
+
+Antes de grabar o presentar, conviene entrar como club y tocar **Restaurar datos de ejemplo**, para borrar lo que quedó de las pruebas.
 
 ## Qué está simulado
 
@@ -69,12 +73,17 @@ celular / computadora ──> Cloud Run (Python, FastAPI) ──> Firestore
 En producción, las reglas de precio y beneficios pasarían a la API, para que no se puedan alterar desde el navegador.
 
 ```
-web/                    la app que sirve Cloud Run (jugador y mostrador)
-app/main.py             API y acceso a Firestore
-tests/                  pruebas de la API
-Dockerfile              imagen de Cloud Run
-cloudbuild.yaml         pruebas, imagen y despliegue
-index.html              versión de presentación para GitHub Pages
+mockup/padel-balance.html   la fuente de la app: se edita acá
+scripts/build_web.py        arma web/index.html e index.html desde el mockup
+web/                        la app que sirve Cloud Run (jugador y mostrador)
+index.html                  versión de presentación para GitHub Pages
+app/main.py                 API y acceso a Firestore
+tests/test_api.py           pruebas de la API (pytest)
+tests/web/                  pruebas de la app en un navegador simulado (Node y jsdom)
+Dockerfile                  imagen de Cloud Run
+cloudbuild.yaml             pruebas, imagen y despliegue
 ```
+
+Para cambiar la app: editar `mockup/padel-balance.html`, correr `python scripts/build_web.py` y probar con `cd tests/web && npm ci && npm test`. `web/index.html` e `index.html` no se editan a mano: el script los pisa.
 
 Para correrla en una computadora: `pip install -r requirements.txt` y `STORE=memory uvicorn app.main:app`, que guarda en memoria en lugar de Firestore.
