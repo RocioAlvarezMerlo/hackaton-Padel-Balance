@@ -148,6 +148,18 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
 .sw{width:10px;height:10px;border-radius:2px;flex:none}
 .stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--track);gap:2px}
 .stack i{display:block;height:100%;transition:width .3s}
+/* Barras horizontales separadas: una fila por grupo, con el número al final */
+.hbars{display:grid;gap:12px;margin-top:12px}
+.hb{display:grid;grid-template-columns:6.5em 1fr auto;align-items:center;gap:10px;font-size:14px}
+.ht{height:14px;border-radius:7px;background:var(--track);overflow:hidden}
+.ht i{display:block;height:100%;border-radius:7px}
+.hv{font-variant-numeric:tabular-nums;color:var(--mut)}
+/* Estadísticas: los dos primeros gráficos lado a lado cuando hay ancho */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.pie{display:flex;align-items:center;gap:18px}
+.pd{width:116px;height:116px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 45%,#000 46%);mask:radial-gradient(circle,transparent 45%,#000 46%)}
+.pl{display:flex;flex-direction:column;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pl>span{display:flex;align-items:center;gap:8px}
 .racha{display:flex;gap:14px;align-items:center;background:var(--salvia-t);border-radius:16px;padding:14px 16px}
 .racha .cells{display:grid;grid-template-columns:repeat(6,12px);gap:4px;flex:none}
 .racha .cells i{height:24px;border-radius:3px;background:var(--cell-off)}
@@ -827,18 +839,18 @@ const STATS_BY={tac:{mes:"noviembre",app:{nuevo:31,habitual:22,casa:11},sinApp:4
 function cStats(){
   const STATS=STATS_BY[CV];
   const A=STATS.app,app=A.nuevo+A.habitual+A.casa,tot=app+STATS.sinApp,fid=A.habitual+A.casa,pct=(a,b)=>Math.round(a/b*100);
-  const bar=(parts,label)=>`<div class="stack" role="img" aria-label="${label}" style="height:14px;margin-top:10px">${parts.map(([v,c])=>`<i style="width:${v}%;background:${c}"></i>`).join("")}</div>`;
+  const hbars=(rows,tot)=>`<div class="hbars">${rows.map(([l,v,c])=>`<div class="hb"><span>${l}</span><span class="ht" role="img" aria-label="${l}: ${v} (${pct(v,tot)}%)"><i style="width:${pct(v,tot)}%;background:${c}"></i></span><span class="hv"><b style="color:var(--ink)">${v}</b> · ${pct(v,tot)}%</span></div>`).join("")}</div>`;
+  const pie=(rows,tot)=>{let a=0;const st=rows.map(([,v,c])=>{const s=a;a+=v/tot*100;return `${c} ${s}% ${a}%`}).join(",");
+    return `<div class="pie"><div class="pd" role="img" aria-label="${rows.map(([l,v])=>`${l} ${v}`).join(", ")}" style="background:conic-gradient(${st})"></div><div class="pl">${rows.map(([l,v,c])=>`<span><span class="sw" style="background:${c}"></span>${l} <b>${v}</b><span class="mut">· ${pct(v,tot)}%</span></span>`).join("")}</div></div>`};
   return `<p class="small mut">Datos de ${STATS.mes} en ${CL[CV].n}. Cuentan todas las personas que jugaron acá, con o sin la app.</p>
-   <section class="ct"><h3>Quiénes usan la app</h3>
+   <div class="sgrid"><section class="ct"><h3>Quiénes usan la app</h3>
     <p style="font-size:17px">Jugaron <strong>${tot} personas</strong>: <strong>${app} con la app</strong> (${pct(app,tot)}%) y ${STATS.sinApp} sin la app.</p>
-    ${bar([[pct(app,tot),"var(--salvia)"],[100-pct(app,tot),"var(--noapp)"]],`${app} con la app y ${STATS.sinApp} sin la app`)}
-    <div class="legend"><span><span class="sw" style="background:var(--salvia)"></span>Con la app ${app}</span><span><span class="sw" style="background:var(--noapp);border:1px solid var(--line2)"></span>Sin la app ${STATS.sinApp}</span></div></section>
+    ${hbars([["Con la app",app,"var(--salvia)"],["Sin la app",STATS.sinApp,"var(--mut)"]],tot)}</section>
    <section class="ct"><h3>Fidelización de quienes usan la app</h3>
     <p style="font-size:17px"><strong>${fid} de ${app}</strong> (${pct(fid,app)}%) ya son Habituales o De la casa. Este mes se sumaron ${STATS.nuevosMes} nuevos, y el ${STATS.volvieron}% de los nuevos del mes pasado volvió a jugar.</p>
-    ${bar([[pct(A.nuevo,app),"var(--euc)"],[pct(A.habitual,app),"var(--salvia)"],[100-pct(A.nuevo,app)-pct(A.habitual,app),"var(--terra)"]],`${A.nuevo} nuevos, ${A.habitual} habituales, ${A.casa} de la casa`)}
-    <div class="legend"><span><span class="sw" style="background:var(--euc)"></span>Nuevos ${A.nuevo}</span><span><span class="sw" style="background:var(--salvia)"></span>Habituales ${A.habitual}</span><span><span class="sw" style="background:var(--terra)"></span>De la casa ${A.casa}</span></div></section>
+    ${pie([["Nuevos",A.nuevo,"var(--euc)"],["Habituales",A.habitual,"var(--salvia)"],["De la casa",A.casa,"var(--terra)"]],app)}</section></div>
    <section class="ct"><h3>Lo que la app le sumó al club</h3>
-    <p style="font-size:17px">${STATS.turnosApp} turnos armados desde la app: <strong>${STATS.horasBaja} horas en baja demanda</strong>, que antes solían quedar vacías, y ${STATS.horasAlta} en alta. En total, ${ars(STATS.ingresos)} cobrados en el mostrador.</p></section>
+    <p style="font-size:17px">${STATS.turnosApp} turnos armados desde la app: <strong>${STATS.horasBaja} horas en baja demanda</strong> y ${STATS.horasAlta} en alta. En total, ${ars(STATS.ingresos)} cobrados en el mostrador.</p></section>
    <section class="ct"><h3>Vienen sin la app</h3>
     <p class="small mut">Quienes más vienen sin la app y con quién suelen jugar. Si alguien que ya la usa los invita, su primer partido en la app puede salir gratis.</p>
     <div class="tbl"><table class="rows"><thead><tr><th>Persona</th><th class="num">Veces en ${STATS.mes}</th><th>Suele venir con</th><th></th></tr></thead><tbody>
