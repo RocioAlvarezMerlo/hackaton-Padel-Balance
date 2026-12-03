@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "..", "web", "index.html"), "utf8");
+const HTML = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 const T = s => s.replace(/\s+/g, " ").trim();
 
 // Abre la app en una URL y espera a que arranque. Sin API la app usa los datos de ejemplo.

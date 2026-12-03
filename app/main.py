@@ -16,11 +16,12 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from app import push
 
-WEB = Path(__file__).resolve().parent.parent / "web"
+WEB = Path(__file__).resolve().parent.parent  # la raíz del repo, o /srv en la imagen
+# Solo estos archivos de la raíz se sirven como web: nada del código ni de la configuración.
+WEB_FILES = {"manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"}
 MAX_BYTES = 900_000  # cada documento de Firestore admite hasta 1 MiB
 USER_IDS = {"nuevo", "habitual", "casa"}
 
@@ -225,8 +226,12 @@ def create_app(store, sender=None, verify=None):
     def service_worker():
         return FileResponse(WEB / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
-    if WEB.exists():
-        app.mount("/", StaticFiles(directory=WEB), name="web")
+    @app.get("/{name}")
+    def web_file(name: str):
+        if name not in WEB_FILES:
+            raise HTTPException(404)
+        return FileResponse(WEB / name)
+
     return app
 
 

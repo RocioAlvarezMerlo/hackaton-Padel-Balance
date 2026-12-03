@@ -1,8 +1,8 @@
-"""Arma web/index.html (Cloud Run) e index.html (GitHub Pages) desde mockup/padel-balance.html.
+"""Arma index.html desde mockup/padel-balance.html. Lo sirven Cloud Run y GitHub Pages.
 
 El mockup es la fuente: se edita ahí y se publica como artifact. Este script le saca el
-<title> y el meta del visor de claude.ai, y le pone la cabecera de cada destino, que se
-conserva de la versión actual de cada archivo (manifest, íconos, <base> en Cloud Run).
+<title> y el meta del visor de claude.ai, y le pone la cabecera de la app, que se
+conserva de la versión actual de index.html (manifest, íconos).
 
 Correr desde la raíz del repo: python scripts/build_web.py
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "mockup" / "padel-balance.html"
-TARGETS = [ROOT / "web" / "index.html", ROOT / "index.html"]
+TARGETS = [ROOT / "index.html"]
 CUT = '<link rel="preconnect"'
 
 

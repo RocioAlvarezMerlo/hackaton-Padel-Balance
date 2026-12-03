@@ -465,7 +465,6 @@ const first=n=>n.split(" ")[0];
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const LV={nuevo:"Nuevo",habitual:"Habitual",casa:"De la casa"};
 const lvOf=n=>n>=24?"casa":n>=10?"habitual":"nuevo";
-const MOODS=["Peor","Igual","Un poco mejor","Mejor","Mucho mejor"];
 // Emoción que dejó el partido. No es una escala: se cuenta cuál se repite, no se promedia.
 const EMOS=["Alegría","Satisfacción","Motivación","Frustración","Cansancio"];
 const EMO_SCORE=[5,4,4,1,2]; // para el ánimo promedio de los récords

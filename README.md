@@ -74,8 +74,8 @@ celular / computadora ──> Cloud Run (Python, FastAPI) ──> Firestore
                             sirve la web y la API
 ```
 
-- **Web** (`web/index.html`): HTML, CSS y JavaScript, sin frameworks. Calcula en pantalla precios, beneficios y niveles, y guarda cada cambio en la API. Cada 4 segundos trae lo que cambió en otro dispositivo.
-- **Avisos** (`app/push.py`, `web/sw.js`): cuando a un jugador le aparece un aviso nuevo, la API se lo manda al celular por Web Push. La clave privada está en Secret Manager (`padel-balance-vapid`). Los recordatorios los dispara Cloud Scheduler con un token de su cuenta de servicio, que la API verifica.
+- **Web** (`index.html`): HTML, CSS y JavaScript, sin frameworks. Calcula en pantalla precios, beneficios y niveles, y guarda cada cambio en la API. Cada 4 segundos trae lo que cambió en otro dispositivo.
+- **Avisos** (`app/push.py`, `sw.js`): cuando a un jugador le aparece un aviso nuevo, la API se lo manda al celular por Web Push. La clave privada está en Secret Manager (`padel-balance-vapid`). Los recordatorios los dispara Cloud Scheduler con un token de su cuenta de servicio, que la API verifica.
 - **API** (`app/main.py`): `GET /api/state` devuelve los datos y `PUT /api/state` los guarda. Cada guardado es una transacción con número de versión: si dos personas guardan a la vez, la segunda recibe lo último en lugar de pisar al primero. Rechaza turnos con más jugadores que lugares, un jugador repetido o dos turnos en la misma cancha y horario.
 - **Firestore** (São Paulo): un documento por usuario, uno con los datos del club y uno de control de versión. Tiene protección contra borrado, copia diaria guardada 14 días y recuperación a cualquier momento de los últimos 7 días.
 - **Despliegue:** cada push a `main` dispara Cloud Build, que corre las pruebas, arma la imagen y la despliega en Cloud Run. Cloud Run usa una cuenta de servicio con acceso solo a Firestore, sin claves en el código.
@@ -84,16 +84,16 @@ En producción, las reglas de precio y beneficios pasarían a la API, para que n
 
 ```
 mockup/padel-balance.html   la fuente de la app: se edita acá
-scripts/build_web.py        arma web/index.html e index.html desde el mockup
-web/                        la app que sirve Cloud Run (jugador y mostrador)
-index.html                  versión de presentación para GitHub Pages
+scripts/build_web.py        arma index.html desde el mockup
+index.html, sw.js, icon-*   la app (jugador y mostrador): la sirven Cloud Run y GitHub Pages
 app/main.py                 API y acceso a Firestore
+app/push.py                 avisos al celular (Web Push)
 tests/test_api.py           pruebas de la API (pytest)
 tests/web/                  pruebas de la app en un navegador simulado (Node y jsdom)
 Dockerfile                  imagen de Cloud Run
 cloudbuild.yaml             pruebas, imagen y despliegue
 ```
 
-Para cambiar la app: editar `mockup/padel-balance.html`, correr `python scripts/build_web.py` y probar con `cd tests/web && npm ci && npm test`. `web/index.html` e `index.html` no se editan a mano: el script los pisa.
+Para cambiar la app: editar `mockup/padel-balance.html`, correr `python scripts/build_web.py` y probar con `cd tests/web && npm ci && npm test`. `index.html` no se edita a mano: el script lo pisa.
 
 Para correrla en una computadora: `pip install -r requirements.txt` y `STORE=memory uvicorn app.main:app`, que guarda en memoria en lugar de Firestore.

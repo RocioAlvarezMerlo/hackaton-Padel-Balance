@@ -119,3 +119,11 @@ def test_recordatorio_solo_con_token_de_cloud_scheduler():
     r = c.post("/api/push/remind", headers={"Authorization": "Bearer bueno"})
     assert r.status_code == 200 and r.json() == {"sent": 1} and len(sender.sent) == 1
     assert push_client()[0].post("/api/push/remind", headers={"Authorization": "Bearer bueno"}).status_code == 503
+
+
+def test_web_sirve_la_app_y_nada_del_codigo():
+    c = client()
+    assert c.get("/").status_code == 200 and c.get("/club").status_code == 200
+    assert c.get("/sw.js").status_code == 200 and c.get("/manifest.webmanifest").status_code == 200
+    for name in ("requirements.txt", "Dockerfile", "README.md", "cloudbuild.yaml"):
+        assert c.get(f"/{name}").status_code == 404
