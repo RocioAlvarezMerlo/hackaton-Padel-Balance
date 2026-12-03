@@ -43,6 +43,19 @@ test("pantalla inicial, cambiar cuenta y cerrar sesión", async () => {
   assert.deepEqual(a.errors, []);
 });
 
+test("el tema queda guardado en cada perfil: los que no se tocaron siguen igual", async () => {
+  const a = await open();
+  const theme = () => a.d.documentElement.dataset.theme;
+  a.click('[data-a="acc"][data-id="nuevo"]');
+  a.click('[data-a="menu"]'); a.click('#accmenu [data-a="theme"][data-id="dark"]');
+  assert.equal(theme(), "dark");
+  a.click('#accmenu [data-a="accopen"]'); a.click('#accmenu [data-a="acc"][data-id="habitual"]');
+  assert.equal(theme(), undefined);
+  a.as("nuevo");
+  assert.equal(theme(), "dark");
+  assert.deepEqual(a.errors, []);
+});
+
 test("/club entra directo al mostrador", async () => {
   const a = await open("https://x.test/club");
   assert.ok(a.q("#clubp h1"));

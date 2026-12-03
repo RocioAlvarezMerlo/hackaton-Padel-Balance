@@ -1535,7 +1535,7 @@ document.addEventListener("click",e=>{
    case "resetno":S.resetAsk=false;render();break;
    case "resetok":DB=seedDB();CL=DB.shared.cl;S.resetAsk=false;S.menu=false;render(true);toast("Volvieron los datos de ejemplo.");break;
    case "logout":SIGNED=false;S.loggedOut=true;MODE="jugador";S.menu=false;closeMenu();render(true);break;
-   case "theme":setTheme(id);if(MODE==="club")render();else $("#accmenu").innerHTML=menuHTML();break;
+   case "theme":setTheme(id);if(MODE==="club")render();else{DB.users[CURU].theme=id;queueSave();$("#accmenu").innerHTML=menuHTML()}break;
    case "finv":{S.fInvited=[...(S.fInvited||[]),id];const f=S.fijos.find(x=>x.id===id);render();toast(`Le mandamos a ${f.grupo} el link para pasar su turno fijo a la app.`);break}
    case "invsin":{S.invited=[...(S.invited||[]),id];const s=STATS_BY[CV].sin.find(x=>x.n===id);render();toast(`Le avisamos a ${first(s.con[0])} para que invite a ${first(id)} a su próximo turno.`);break}
    case "gshift":S.gdate=shiftDay(S.gdate,+id);render();break;
@@ -1715,7 +1715,7 @@ function switchAcc(id){
   SIGNED=true;S.menu=false;closeMenu();closeSheet();
   try{localStorage.setItem("pb-acc",id)}catch(e){}
   const ac=accOf(id);if(ac&&ac.club){MODE="club";CV=ac.club;S.menu=false;render(true);return}
-  MODE="jugador";CURU=id;S.opt={voucher:false,paleta:false};go("inicio");
+  MODE="jugador";CURU=id;S.opt={voucher:false,paleta:false};setTheme(DB.users[id].theme||"system");go("inicio");
   PUSH_ON=false;pushSync(false).catch(()=>{});
 }
 const LOGO=sz=>`<svg class="logo" width="${sz}" height="${sz}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="#8DA38B"/><path class="lb" d="M44 72 C70 92 70 108 44 128 M156 72 C130 92 130 108 156 128" stroke-width="5"/><polyline class="lb" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="20"/><polyline class="ll" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="10"/></svg>`;
@@ -1726,13 +1726,16 @@ const b64u=k=>{const b=atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-
 async function pushSync(ask){
   if(!ONLINE||!PUSH_OK()||MODE==="club"||!SIGNED)return;
   if(!ask&&Notification.permission!=="granted")return;
+  const uid=CURU;
   const reg=await navigator.serviceWorker.register("sw.js");
   if(ask&&await Notification.requestPermission()!=="granted")return;
   let sub=await reg.pushManager.getSubscription();
   if(!sub){const r=await fetch(API+"api/push/key");if(!r.ok)throw new Error("sin clave");sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u((await r.json()).key)})}
-  const r=await fetch(API+"api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:CURU,sub:sub.toJSON()})});
+  const r=await fetch(API+"api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid,sub:sub.toJSON()})});
   if(!r.ok)throw new Error("no se guardó");
-  PUSH_ON=true;
+  if(uid!==CURU)return;
+  // Queda guardado en el perfil: la tarjeta de Inicio no vuelve a aparecer al reabrir la app.
+  PUSH_ON=true;DB.users[uid].push=true;queueSave();if(S.view==="inicio")render();
 }
 function pushHTML(){
   if(!ONLINE||!PUSH_OK())return "";
@@ -1742,7 +1745,7 @@ function pushHTML(){
   return `<button class="btn line full" data-a="pushon" ${PUSH_BUSY?"disabled":""}>Activar avisos en el celular</button>`;
 }
 // En Inicio, hasta que se activan: un botón escondido en el menú pasa inadvertido.
-function pushCard(){const x=PUSH_ON?"":pushHTML();return x?`<section class="note"><p style="font-weight:600;margin-bottom:6px">Avisos en el celular</p><p class="small" style="margin-bottom:10px">Te avisamos cuando se arma un turno en tus horarios, cuando alguien se suma o se baja de tu turno, y para que te muevas durante el trabajo.</p>${x}</section>`:""}
+function pushCard(){const x=PUSH_ON||DB.users[CURU].push?"":pushHTML();return x?`<section class="note"><p style="font-weight:600;margin-bottom:6px">Avisos en el celular</p><p class="small" style="margin-bottom:10px">Te avisamos cuando se arma un turno en tus horarios, cuando alguien se suma o se baja de tu turno, y para que te muevas durante el trabajo.</p>${x}</section>`:""}
 /* Instalar la app: botón visible en vez de depender del aviso del navegador, que pasa inadvertido. */
 let INSTALL=null;
 // Si ya está instalada, en el navegador se avisa en vez de ofrecer instalarla de nuevo.
