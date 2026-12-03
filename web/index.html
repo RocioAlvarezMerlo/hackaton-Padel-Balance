@@ -107,6 +107,8 @@ p{margin:0}
 .person:last-child{border-bottom:0}
 .price{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
 .price .v{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Cuando el valor es una frase, va debajo del título para no desbordar el ancho del teléfono */
+.price.pstack{flex-direction:column;gap:2px}.price.pstack .v{white-space:normal}
 .total{display:flex;justify-content:space-between;padding:12px 0 0;margin-top:6px;border-top:1px solid var(--line2);font-size:18px;font-weight:600}
 .warn{background:var(--terra-t);border-radius:16px;padding:16px}
 .note{background:var(--salvia-t);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--salvia-x)}
@@ -270,7 +272,7 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
 .acc .av{width:36px;height:36px;font-size:13px}
 /* Menú de la cuenta: se despliega desde el avatar */
 .accmenu,.clubmenu{position:absolute;z-index:12;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px -18px #1c243080;transform-origin:top right;animation:pop .14s ease-out;overflow:auto}
-.accmenu{width:min(300px,calc(100% - 24px));max-height:calc(100% - 110px)}
+.accmenu{width:auto;max-height:calc(100% - 110px)}
 .accmenu[hidden]{display:none}
 .clubp{position:relative}
 .clubmenu{right:24px;top:84px;width:min(340px,calc(100% - 32px))}
@@ -366,6 +368,25 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
 .side{--logo-bg:var(--page);--logo-ll:#A35E47}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .side{--logo-ll:#E0907A}}
 :root[data-theme="dark"] .side{--logo-ll:#E0907A}
+
+/* Pantalla inicial y botón para desplegar las cuentas */
+.welcome{display:flex;flex-direction:column;align-items:flex-start;padding-top:12px}
+.welcome p{margin:6px 0 0}
+.accto{display:flex;justify-content:center;gap:6px;align-items:center}
+.fform [hidden]{display:none}
+.install .btn{display:flex;gap:8px;justify-content:center;align-items:center}
+.savefoot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.accrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.accrow .btn{padding:0 8px;font-size:14px;white-space:nowrap}
+
+.themes{display:flex;gap:0}
+.ticon{width:32px;height:40px;display:grid;place-items:center;border-radius:10px;border:0;background:none;color:var(--mut)}
+.ticon[aria-pressed="true"]{background:var(--salvia-t);color:var(--salvia-x)}
+
+.xbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--terra)}
+.xbtn svg{stroke-width:2.5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xbtn{color:#E0907A}}
+:root[data-theme="dark"] .xbtn{color:#E0907A}
 </style>
 </head>
 <body>
@@ -529,7 +550,7 @@ const ACCOUNTS=[
  {id:"club",name:"Club Tacurú",sub:"Mostrador del club",club:"tac"},
  {id:"club_cos",name:"Pádel Costanera",sub:"Mostrador del club",club:"cos"}
 ];
-let SIGNED=true;
+let SIGNED=false;
 const accOf=id=>ACCOUNTS.find(a=>a.id===id);
 const ME=()=>accOf(S.k).name;
 let CV="tac"; // club que muestra el mostrador
@@ -616,28 +637,50 @@ function withUser(id,fn){const pc=CURU,pm=MODE;CURU=id;MODE="jugador";try{return
 const isIn=t=>t.ppl.some(isMe);
 const free=t=>t.cap-t.ppl.length;
 const myNew=c=>S.played[c]===0;
+// Promociones que cada club ofrece a quienes usan la app; un club sin configuración tiene todas activas.
+const PROMO=c=>({gratis:true,paleta:true,voucher:true,baja:15,alta:5,palVeces:3,palDias:30,...((CL[c]||{}).promo||{})});
+// La paleta se cuenta por usos (el perfil arranca con 3 disponibles) y vence a los N días del primer partido, el 19 de noviembre.
+// Beneficios propios de cada club: qué se recibe (un premio o un % sobre la cancha) y cuándo.
+const LVR={nuevo:0,habitual:1,casa:2};
+const xNorm=x=>x.cond?{para:"todos",...x}:{...x,para:"todos",tipo:x.pct?"desc":"premio",cond:x.lv==="todos"?"siempre":"nivel",nivel:x.lv};
+const xPara=x=>x.para==="todos"?"Para todos los niveles":`Para quien es ${LV[x.para]}`;
+const xFor=(x,lv)=>x.para==="todos"||x.para===lv;
+const extras=c=>((CL[c]||{}).extras||[]).map(xNorm);
+const lcFirst=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const xWhen=x=>({cada:`Cada ${x.cada} partidos en el club`,trae:`Por traer ${x.trae} ${x.trae===1?"persona nueva":"personas nuevas"} al club`,nivel:x.nivel==="nuevo"?"Para quien es Nuevo":`Desde el nivel ${LV[x.nivel]}`,evento:`En ${x.ev}`,siempre:"Sin condición"})[x.cond];
+const xWhat=(x,yo)=>x.tipo==="desc"?`${x.pct}% en ${yo?"tu":"su"} parte de la cancha`:x.n;
+// La app solo calcula el descuento en la cancha, y solo cuando depende del nivel o es para todos; los premios los entrega el club.
+// Cada cambio de promociones queda registrado con quién lo hizo, como el historial de precios.
+function plog(what){const who=$("#pm-who")?$("#pm-who").value:STAFF_BY[CV][0];S.pmWho=who;CL[CV].promoLog=[...(CL[CV].promoLog||[]),{at:"1 dic 2026 · 18:00",who,what}]}
+const xDisc=(c,lv)=>extras(c).filter(x=>x.tipo==="desc"&&x.pct>0&&xFor(x,lv)&&(x.cond==="siempre"||x.cond==="nivel"&&(x.nivel==="nuevo"?lv==="nuevo":LVR[lv]>=LVR[x.nivel])));
+const palLeft=c=>Math.max(0,PROMO(c).palVeces-(3-S.paleta.left));
+const palVence=c=>{const d=new Date(2026,10,19);d.setDate(d.getDate()+PROMO(c).palDias);return d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})};
 const lvIn=c=>lvOf(S.played[c]);
 const newCount=t=>t.ppl.filter(x=>!isMe(x)&&ncOf(t,x)).length+(myNew(t.club)?1:0);
 const blocked=t=>t.padr&&!isIn(t)&&lvIn(t.club)!=="casa";
 function calc(t){
   const inn=isIn(t),full=CL[t.club][t.dem]/t.cap,lv=lvIn(t.club),rows=[];let pay=full;
   // En lo que pagás solo figuran los beneficios que aplican a este turno.
-  if(myNew(t.club)&&!t.padr&&newCount(t)>=4){
+  const P=PROMO(t.club);
+  if(P.gratis&&myNew(t.club)&&!t.padr&&newCount(t)>=4){
     rows.push({n:"Primer partido gratis",d:`Con vos son ${newCount(t)} nuevos en el club`,v:"−"+ars(full),on:true});
     pay=0;
   }
-  if(lv==="habitual"&&pay>0&&(inn?E(t).useV:S.voucher[t.club]&&S.opt.voucher)){
+  if(P.voucher&&lv==="habitual"&&pay>0&&(inn?E(t).useV:S.voucher[t.club]&&S.opt.voucher)){
     rows.push({n:"Turno gratis por ser Habitual",d:"Lo usás en este turno",v:"−"+ars(pay),on:true});
     pay=0;
   }
-  if(lv==="casa"&&pay>0){
-    const pc=t.dem==="baja"?15:5;
+  if(lv==="casa"&&pay>0&&P[t.dem]>0){
+    const pc=P[t.dem];
     rows.push({n:`De la casa: ${pc}% en ${t.dem} demanda`,d:"Se descuenta de tu parte",v:"−"+ars(full*pc/100),on:true});
     pay=full*(1-pc/100);
   }
+  for(const x of xDisc(t.club,myNew(t.club)?"nuevo":lv))if(pay>0){
+    rows.push({n:`Descuento del club: ${x.pct}%`,d:"Beneficio del club",v:"−"+ars(pay*x.pct/100),on:true});pay*=1-x.pct/100;
+  }
   // La paleta solo figura en lo que pagás si la persona la pidió.
-  if(S.paleta&&(inn?E(t).paleta:S.opt.paleta&&S.paleta.left>0)){
-    rows.push({n:"Paleta prestada",d:`Te quedan ${S.paleta.left} de 3 · vence el ${S.paleta.vence}`,v:`<s class="mut" aria-label="En vez de ${ars(CL[t.club].paleta)}">${ars(CL[t.club].paleta)}</s> $0`,on:true,pal:1});
+  if(P.paleta&&S.paleta&&(inn?E(t).paleta:S.opt.paleta&&palLeft(t.club)>0)){
+    rows.push({n:"Paleta prestada",d:`Te quedan ${palLeft(t.club)} de ${P.palVeces} préstamos · vence el ${palVence(t.club)}`,v:`<s class="mut" aria-label="En vez de ${ars(CL[t.club].paleta)}">${ars(CL[t.club].paleta)}</s> $0`,on:true,pal:1});
   }
   return {full,pay,rows};
 }
@@ -686,9 +729,11 @@ function chargeFor(t,p){
   const full=CL[t.club][t.dem]/t.cap;
   if(p.uid)return withUser(p.uid,()=>{const c=calc(t);return {v:c.pay,why:c.rows.filter(r=>r.on&&!r.pal).map(r=>r.n).join(" · ")}});
   if(!p.app)return {v:full,why:"Precio de cancha"};
-  if(p.nc&&!t.padr&&t.ppl.filter(x=>ncOf(t,x)).length>=4)return {v:0,why:"Primer partido gratis"};
-  if(p.lv==="casa"){const pc=t.dem==="baja"?15:5;return {v:full*(1-pc/100),why:`De la casa: ${pc}%`}}
-  return {v:full,why:""};
+  const P=PROMO(t.club);
+  if(P.gratis&&p.nc&&!t.padr&&t.ppl.filter(x=>ncOf(t,x)).length>=4)return {v:0,why:"Primer partido gratis"};
+  const r=p.lv==="casa"&&P[t.dem]>0?{v:full*(1-P[t.dem]/100),why:`De la casa: ${P[t.dem]}%`}:{v:full,why:""};
+  for(const x of xDisc(t.club,p.nc?"nuevo":p.lv||"nuevo"))if(r.v>0){r.v*=1-x.pct/100;r.why=[r.why,`Descuento del club: ${x.pct}%`].filter(Boolean).join(" · ")}
+  return r;
 }
 function renderClub(){
   const w=$(".wrap");w.classList.toggle("clubmode",MODE==="club");document.body.classList.toggle("clubmode",MODE==="club");
@@ -699,11 +744,11 @@ function renderClub(){
    ${S.menu?`<div class="clubmenu" role="dialog" aria-label="Tu cuenta">${menuHTML()}</div>`:""}
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas</button>
-    <button role="tab" aria-selected="${S.ctab==="precios"}" data-a="ctab" data-id="precios">Precios</button>
     <button role="tab" aria-selected="${S.ctab==="fijos"}" data-a="ctab" data-id="fijos">Turnos fijos (${ofClub(S.fijos).length})</button>
     <button role="tab" aria-selected="${S.ctab==="turnos"}" data-a="ctab" data-id="turnos">Turnos de la app</button>
     <button role="tab" aria-selected="${S.ctab==="cobros"}" data-a="ctab" data-id="cobros">Cobros pendientes${pend?` (${pend})`:""}</button>
     <button role="tab" aria-selected="${S.ctab==="stats"}" data-a="ctab" data-id="stats">Estadísticas</button>
+    <button role="tab" aria-selected="${S.ctab==="precios"}" data-a="ctab" data-id="precios">Precios y Promociones</button>
    </div>
    ${({turnos:cTurnos,canchas:cCanchas,precios:cPrecios,fijos:cFijos,cobros:cCobros,stats:cStats})[S.ctab]()}`;
 }
@@ -796,7 +841,10 @@ function priceState(p){const cur=S.prices.filter(x=>(x.club||"tac")===(p.club||"
 function cPrecios(){
   const PL=ofClub(S.prices),cur=PL.find(p=>priceState(p)==="Vigente"),next=PL.filter(p=>priceState(p)==="Programado").sort((a,b)=>a.from<b.from?-1:1)[0];
   const chip={Vigente:'<span class="chip">Vigente</span>',Programado:'<span class="chip t">Programado</span>',Anterior:'<span class="chip g">Anterior</span>'};
-  return `<p class="small mut">El precio es por turno de 2 horas. En la app, cada jugador ve su parte: el turno dividido entre 4 o 6, con sus beneficios aplicados.</p>
+  const sub=S.psub==="promo"?"promo":"precio";
+  const seg=`<div class="seg" role="tablist" aria-label="Precios o promociones" style="max-width:420px;margin-bottom:12px"><button role="tab" aria-selected="${sub==="precio"}" aria-pressed="${sub==="precio"}" data-a="psub" data-id="precio">Precios</button><button role="tab" aria-selected="${sub==="promo"}" aria-pressed="${sub==="promo"}" data-a="psub" data-id="promo">Promociones</button></div>`;
+  if(sub==="promo")return seg+promoForm()+promoHist();
+  return seg+`<p class="small mut">El precio es por turno de 2 horas. En la app, cada jugador ve su parte: el turno dividido entre 4 o 6, con sus beneficios aplicados.</p>
    <section class="ct"><h3>Precio actual</h3>
     <div class="price"><span>Baja demanda <span class="small mut">· 08 a 18 h y 22 a 24 h</span></span><b class="v">${ars(CL[CV].baja)}</b></div>
     <div class="price"><span>Alta demanda <span class="small mut">· 18 a 22 h</span></span><b class="v">${ars(CL[CV].alta)}</b></div>
@@ -813,6 +861,49 @@ function cPrecios(){
     <div class="tbl"><table class="rows"><thead><tr><th>Cargado</th><th>Quién</th><th>Vigente desde</th><th class="num">Baja</th><th class="num">Alta</th><th>Estado</th></tr></thead><tbody>
     ${[...ofClub(S.prices)].reverse().map(p=>`<tr><td>${p.at}</td><td>${esc(p.who)}</td><td>${longDate(p.from)}</td><td class="num">${ars(p.baja)}</td><td class="num">${ars(p.alta)}</td><td>${chip[priceState(p)]}</td></tr>`).join("")}
     </tbody></table></div></section>`;
+}
+function promoHist(){
+  return `<section class="ct"><h3>Historial de promociones</h3>
+    ${(CL[CV].promoLog||[]).length?`<div class="tbl"><table class="rows"><thead><tr><th>Cargado</th><th>Quién</th><th>Cambio</th></tr></thead><tbody>
+    ${[...CL[CV].promoLog].reverse().map(l=>`<tr><td>${l.at}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`).join("")}
+    </tbody></table></div>`:`<p class="small mut">Todavía no hubo cambios. Cada vez que se guarden las promociones o se agregue o quite un beneficio, queda acá con quién lo hizo.</p>`}</section>`;
+}
+function promoForm(){
+  const P=PROMO(CV),ck=(k,t,d)=>`<label class="check"><input type="checkbox" id="pm-${k}" ${P[k]?"checked":""}><span><b>${t}</b><br><span class="small mut">${d}</span></span></label>`;
+  return `<section class="ct"><h3>Promociones para quienes usan la app</h3>
+    <p class="small mut">Se descuentan solo de la parte de cada jugador con la app. Quien no la usa paga el precio de cancha.</p>
+    <form data-form="promo" id="promoF">
+     ${ck("gratis","Primer partido gratis","Cuando en el turno hay 4 o más personas nuevas en el club.")}
+     ${ck("paleta","Paleta prestada sin cargo",`Hasta ${P.palVeces} veces en los primeros ${P.palDias} días, para quien es Nuevo.`)}
+     <div class="fform" style="margin:6px 0 4px 34px">
+      <label for="pm-palv">Cantidad de veces<input id="pm-palv" class="field" type="number" min="1" max="10" step="1" inputmode="numeric" value="${P.palVeces}"></label>
+      <label for="pm-pald">Durante (días)<input id="pm-pald" class="field" type="number" min="7" max="90" step="1" inputmode="numeric" value="${P.palDias}"></label>
+     </div>
+     ${ck("voucher","Turno gratis al llegar a Habitual","Un turno sin cargo al cumplir 10 partidos en el club.")}
+     <p style="margin:12px 0 6px;font-weight:600">Descuento para quien es De la casa (24 partidos)</p>
+     <div class="fform">
+      <label for="pm-baja">Baja demanda (%)<input id="pm-baja" class="field" type="number" min="0" max="50" step="1" inputmode="numeric" value="${P.baja}"></label>
+      <label for="pm-alta">Alta demanda (%)<input id="pm-alta" class="field" type="number" min="0" max="50" step="1" inputmode="numeric" value="${P.alta}"></label>
+     </div></form>
+    <h4 style="margin:18px 0 6px;font-size:15px">Beneficios propios del club</h4>
+    <p class="small mut" style="margin-bottom:6px">Premios, regalos o descuentos, y cuándo se ganan. La app se los muestra a cada jugador con lo que le falta; los premios los entrega el club.</p>
+    ${extras(CV).map(x=>`<div class="fijo-row"><div class="grow"><b>${esc(xWhat(x))}</b><br><span class="small mut">${esc(xPara(x))} · ${esc(lcFirst(xWhen(x)))}${x.tipo==="desc"?" · la app lo descuenta de su parte":" · lo entrega el club"}</span></div><button class="btn ghost" data-a="xdel" data-id="${x.id}">Quitar</button></div>`).join("")||`<p class="small mut">Todavía no agregaste ninguno.</p>`}
+    <form class="fform" data-form="extra" style="margin-top:10px">
+     <label for="px-tipo">Qué recibe<select id="px-tipo" class="field" data-a="xform"><option value="premio">Un premio o beneficio</option><option value="desc">Descuento en la cancha</option></select></label>
+     <label for="px-n" data-x="premio">Beneficio<input id="px-n" class="field" maxlength="60" placeholder="Ej.: tubo de pelotas gratis"></label>
+     <label for="px-pct" data-x="desc" hidden>Descuento (%)<input id="px-pct" class="field" type="number" min="1" max="50" step="1" inputmode="numeric" value="10"></label>
+     <label for="px-para">Para quién<select id="px-para" class="field"><option value="todos">Todos los niveles</option>${Object.entries(LV).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+     <label for="px-cond">Cuándo<select id="px-cond" class="field" data-a="xform"><option value="cada">Cada cierta cantidad de partidos</option><option value="trae">Por traer personas nuevas</option><option value="nivel">Al llegar a un nivel</option><option value="evento">En un evento</option><option value="siempre">Siempre, sin condición</option></select></label>
+     <label for="px-cada" data-x="cada">Cada cuántos partidos<input id="px-cada" class="field" type="number" min="2" max="50" step="1" inputmode="numeric" value="5"></label>
+     <label for="px-trae" data-x="trae" hidden>Personas nuevas<input id="px-trae" class="field" type="number" min="1" max="20" step="1" inputmode="numeric" value="3"></label>
+     <label for="px-lv" data-x="nivel" hidden>Nivel<select id="px-lv" class="field">${Object.entries(LV).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+     <label for="px-ev" data-x="evento" hidden>Evento<input id="px-ev" class="field" maxlength="60" placeholder="Ej.: el torneo del sábado 12"></label>
+     <button class="btn line" type="submit">Agregar beneficio</button>
+    </form><p class="small" id="pxErr" role="alert" style="color:var(--terra-x)"></p>
+    <div class="fform savefoot">
+     <label for="pm-who">Quién lo carga<select id="pm-who" class="field">${STAFF_BY[CV].map(x=>`<option ${x===S.pmWho?"selected":""}>${x}</option>`).join("")}</select></label>
+     <button class="btn" type="submit" form="promoF">Guardar promociones</button>
+    </div><p class="small" id="pmErr" role="alert" style="color:var(--terra-x)"></p></section>`;
 }
 function cFijos(){
   const sel=(id,opts,v)=>`<select class="field" id="${id}">${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?"selected":""}>${o[1]}</option>`).join("")}</select>`;
@@ -933,7 +1024,7 @@ function vInicio(){
    <section>
     <h2 class="s" style="margin-bottom:4px">Entran en tu agenda</h2>
     ${sug.length?sug.map(x=>{
-      const nn=newCount(x),gratis=myNew(x.club)&&!x.padr&&nn>=4;
+      const nn=newCount(x),gratis=PROMO(x.club).gratis&&myNew(x.club)&&!x.padr&&nn>=4;
       const sub=x.padr?`${x.ppl.length} principiantes buscan padrino`:`${x.ppl.filter(p=>p.nc).length?x.ppl.filter(p=>p.nc).length+" nuevos · ":`Turno de ${x.cap} · `}${faltanTxt(x)}${gratis?" · puede salirte gratis":""}`;
       return `<button class="item" data-a="turno" data-id="${x.id}"><span class="when"><span>${x.dd}</span><b>${x.ini}</b></span><span class="grow"><span class="tt">${CL[x.club].n}</span><span class="sub">${sub}</span></span>${svg('<path d="M9 6l6 6-6 6"/>',18)}</button>`;
     }).join(""):`<p class="small mut">No hay más turnos en tus huecos esta semana.</p>`}
@@ -961,7 +1052,7 @@ function vTurnos(){
    </div>
    ${S.penal&&S.seg==="libres"?`<p class="small" style="color:var(--terra-x)">Por una cancelación sin abonar, en tus próximos ${S.penal} turnos ves los nuevos después del resto.</p>`:""}
    ${groups.length?groups.map(g=>`<div><p class="daylbl">${g.d}</p>${g.l.map(t=>{
-     const nn=newCount(t),gratis=!isIn(t)&&myNew(t.club)&&!t.padr&&nn>=4&&free(t)>0;
+     const nn=newCount(t),gratis=PROMO(t.club).gratis&&!isIn(t)&&myNew(t.club)&&!t.padr&&nn>=4&&free(t)>0;
      return `<button class="item" data-a="turno" data-id="${t.id}"><span class="when"><b>${t.ini}</b></span><span class="grow">
       <span class="tt">${CL[t.club].n}</span>
       <span class="sub">${t.padr?`${t.ppl.filter(x=>!isMe(x)).length} principiantes buscan padrino`:`Turno de ${t.cap} · ${faltanTxt(t)} · ${t.dem} demanda`}${isIn(t)?" · estás adentro":""}</span>
@@ -995,8 +1086,8 @@ function vTurno(){
     else if(n<=0)act=`<button class="btn full" disabled>Turno completo</button>`;
     else{
       let opts="";
-      if(lv==="habitual"&&S.voucher[t.club]&&pay+0>=0&&!(myNew(t.club)&&newCount(t)>=4))opts+=`<label class="check"><input type="checkbox" data-a="optv" ${S.opt.voucher?"checked":""}><span><b>Usar mi turno gratis</b><br><span class="small mut">El que te dio ${CL[t.club].n} cuando pasaste a Habitual. Cubre tu parte.</span></span></label>`;
-      if(S.paleta&&S.paleta.left>0)opts+=`<label class="check"><input type="checkbox" data-a="optp" ${S.opt.paleta?"checked":""}><span><b>Pedir paleta prestada</b><br><span class="small mut">Te quedan ${S.paleta.left} de 3, hasta el ${S.paleta.vence}.</span></span></label>`;
+      if(PROMO(t.club).voucher&&lv==="habitual"&&S.voucher[t.club]&&pay+0>=0&&!(myNew(t.club)&&newCount(t)>=4))opts+=`<label class="check"><input type="checkbox" data-a="optv" ${S.opt.voucher?"checked":""}><span><b>Usar mi turno gratis</b><br><span class="small mut">El que te dio ${CL[t.club].n} cuando pasaste a Habitual. Cubre tu parte.</span></span></label>`;
+      if(PROMO(t.club).paleta&&S.paleta&&palLeft(t.club)>0)opts+=`<label class="check"><input type="checkbox" data-a="optp" ${S.opt.paleta?"checked":""}><span><b>Pedir paleta prestada</b><br><span class="small mut">Te quedan ${palLeft(t.club)} de ${PROMO(t.club).palVeces} préstamos, hasta el ${palVence(t.club)}.</span></span></label>`;
       act=`${opts?`<div>${opts}</div>`:""}<button class="btn full" style="min-height:48px" data-a="join" data-id="${t.id}">${t.padr?"Sumarme como padrino":"Sumarme"} · ${pay>0?ars(pay):"gratis"}</button>`;
     }
   }else if(E(t).repl){
@@ -1032,7 +1123,7 @@ function vTurno(){
     <h2 class="s" style="margin-bottom:8px">Lo que pagás</h2>
     <div class="price"><span>Cancha 2 h, dividida entre ${t.cap}</span><span class="v">${ars(full)}</span></div>
     ${rows.map(r=>`<div class="price"><span><span style="display:block">${r.n}</span><span class="xs mut">${r.d}</span></span><span class="v ${r.on?"":"mut"}">${r.v}</span></div>`).join("")}
-    ${inn&&S.paleta&&!E(t).repl?(E(t).paleta?`<button class="link" style="font-size:14px" data-a="palrel" data-id="${t.id}">Ya no necesito la paleta</button>`:S.paleta.left>0?`<button class="btn line full" style="margin:6px 0" data-a="palreq" data-id="${t.id}">Pedir paleta prestada</button>`:""):""}
+    ${inn&&S.paleta&&!E(t).repl?(E(t).paleta?`<button class="link" style="font-size:14px" data-a="palrel" data-id="${t.id}">Ya no necesito la paleta</button>`:PROMO(t.club).paleta&&palLeft(t.club)>0?`<button class="btn line full" style="margin:6px 0" data-a="palreq" data-id="${t.id}">Pedir paleta prestada</button>`:""):""}
     <div class="total"><span>${inn?"Pagás":"Pagarías"}</span><span>${pay>0?ars(pay):"Gratis"}</span></div>
     ${t.padr?`<p class="xs mut" style="margin-top:8px">A definir: si el primer partido gratis aplica en turnos apadrinados, donde nunca se llega a 4 nuevos.</p>`:""}
     <p class="xs mut" style="margin-top:8px">Los beneficios son sobre tu parte.</p>
@@ -1112,7 +1203,7 @@ function vHist(){
     <div class="price"><span>Mejor mes</span><span class="v"><b>${MES[H.ml[best]]||H.ml[best]}</b>, ${H.mmin[best]} min</span></div>
     <div class="price"><span>Racha más larga</span><span class="v"><b>${H.bestRacha}</b> semanas</span></div>
     <div class="price"><span>Consejos para moverte que seguiste</span><span class="v"><b>${H.tips+S.today}</b></span></div>
-    ${(S.wb||[]).length?`<div class="price"><span>Emoción más frecuente después de jugar</span><span class="v"><b>${topEmo(S.wb).name}</b>, ${topEmo(S.wb).n} de ${S.wb.length} turnos</span></div>`:""}
+    ${(S.wb||[]).length?`<div class="price pstack"><span>Emoción más frecuente después de jugar</span><span class="v"><b>${topEmo(S.wb).name}</b>, en ${topEmo(S.wb).n} de ${S.wb.length} turnos</span></div>`:""}
    </section>
    <p class="small mut">El mes en curso se muestra en verde claro y se completa a medida que pasan los días.</p>
   </div>`;
@@ -1147,7 +1238,7 @@ function vEncuesta(){
     <div style="display:grid;gap:8px"><button class="btn full" data-a="tab" data-id="semana">Ver mi semana</button><button class="btn ghost full" data-a="tab" data-id="avisos">Volver a avisos</button></div></div>`}
   const q=SURVEY[st],cur=d[q.k];
   return `<div class="pad tight sv-screen">
-   <div class="between" style="align-items:center"><button class="back" data-a="svclose">${svg('<path d="M6 6l12 12M18 6L6 18"/>',20)}Cerrar</button><span class="small mut">${CL[av.club||"tac"].n}</span></div>
+   <div class="between" style="align-items:center"><button class="xbtn" style="margin-left:-10px" aria-label="Cerrar" data-a="svclose">${svg('<path d="M6 6l12 12M18 6L6 18"/>',22)}</button><span class="small mut">${CL[av.club||"tac"].n}</span></div>
    <div><p class="small mut" id="svprog">Pregunta ${st+1} de ${n}</p>
     <div class="progress" style="margin-top:8px" role="progressbar" aria-labelledby="svprog" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st+1}"><i style="width:${(st+1)/n*100}%"></i></div></div>
    <h1 class="t svq" id="svq">${q.q}</h1>
@@ -1203,12 +1294,13 @@ function nivelClubs(){
   const club=c=>{
     const n=S.played[c],lv=lvOf(n),lo=lv==="nuevo"?0:lv==="habitual"?10:24,hi=lv==="nuevo"?10:lv==="habitual"?24:null;
     let next,ben="";
-    if(n===0){next=`Tu primer partido acá puede salir gratis si en el turno hay 4 nuevos en el club.`}
+    if(n===0){next=PROMO(c).gratis?`Tu primer partido acá puede salir gratis si en el turno hay 4 nuevos en el club.`:`Todavía no jugaste en este club.`}
     else if(hi)next=`${n} partidos jugados. Con <strong>${hi-n} más</strong> pasás a ${hi===10?"Habitual":"De la casa"}.`;
     else next=`${n} partidos jugados. Llegaste al nivel más alto de este club.`;
-    if(lv==="nuevo"&&S.paleta&&c==="tac")ben=`Paleta prestada: te quedan ${S.paleta.left} de 3, hasta el ${S.paleta.vence}.`;
-    if(lv==="habitual")ben=S.voucher[c]?"Tenés un turno gratis para usar en este club. Ves primero sus turnos de tu horario.":"Ves primero los turnos de tu horario en este club.";
-    if(lv==="casa")ben=`15% menos en baja demanda y 5% en alta. Podés apadrinar a quien recién empieza.`;
+    if(lv==="nuevo"&&S.paleta&&c==="tac"&&PROMO(c).paleta)ben=`Paleta prestada: te quedan ${palLeft(c)} de ${PROMO(c).palVeces} préstamos, hasta el ${palVence(c)}.`;
+    if(lv==="habitual")ben=S.voucher[c]&&PROMO(c).voucher?"Tenés un turno gratis para usar en este club. Ves primero sus turnos de tu horario.":"Ves primero los turnos de tu horario en este club.";
+    if(lv==="casa"){const P=PROMO(c);ben=`${P.baja||P.alta?`${P.baja}% menos en baja demanda y ${P.alta}% en alta. `:""}Podés apadrinar a quien recién empieza.`}
+    const xs=extras(c).filter(x=>xFor(x,n===0?"nuevo":lv));if(xs.length)ben=[ben,`Además, en este club: ${xs.map(x=>esc(x.cond==="siempre"?xWhat(x,1):`${xWhat(x,1)} (${lcFirst(xWhen(x))}${x.cond==="cada"?`, te ${x.cada-n%x.cada===1?"falta 1":`faltan ${x.cada-n%x.cada}`}`:""})`)).join("; ")}.`].filter(Boolean).join(" ");
     const segs=hi?hi-lo:0,on=n-lo;
     return `<div class="club">
      <div class="between"><h2 class="s">${CL[c].n}</h2><span class="${n?"lvl":"small mut"}">${n?LV[lv]:"Sin partidos"}</span></div>
@@ -1227,7 +1319,7 @@ function nivelClubs(){
     <div class="club"><p style="font-size:16px;font-weight:500">Habitual, a los 10 partidos</p><p class="small mut" style="margin-top:2px">Un turno gratis en ese club y ves primero sus turnos de tu horario.</p></div>
     <div class="club"><p style="font-size:16px;font-weight:500">De la casa, a los 24 partidos</p><p class="small mut" style="margin-top:2px">15% menos en baja demanda, 5% en alta demanda, y podés apadrinar a quien recién empieza en ese club.</p></div>
    </section>
-   <section style="border-top:1px solid var(--line2);padding-top:18px"><p>Cada club tiene sus propios beneficios. Los descuentos son sobre tu parte; quien juega sin la app paga el precio de la cancha.</p></section>`;
+   <section style="border-top:1px solid var(--line2);padding-top:18px"><p>Cada club tiene sus propios beneficios. Los descuentos son sobre tu parte; quien juega sin la app no disfruta de estos beneficios.</p></section>`;
 }
 function padelStats(){
   const b=S.p.base,L=S.last,w=L.filter(m=>m.us>m.th).length,us=L.reduce((a,m)=>a+m.us,0),gt=L.reduce((a,m)=>a+m.us+m.th,0);
@@ -1279,7 +1371,7 @@ function avisoHTML(a){
     else{b=`Sábado 5, 10:00 en Pádel Costanera. Turno de 4, ${faltanTxt(t5)}.`;extra=`<div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" style="min-height:44px" data-a="turno" data-id="5">Ver y sumarme</button><button class="btn ghost" style="min-height:44px" data-a="invno">No puedo</button></div>`}}
   else if(a.id==="cancel"){h="Cancelás gratis hasta hoy a las 08:00";b="Después, si cancelás el turno del miércoles, abonás en el club la mitad de tu parte o conseguís quien te reemplace."}
   else if(a.id==="tips"){h="Hiciste 3 de 4 consejos";b="El lunes fue tu mejor día de la semana para moverte.";extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
-  else if(a.id==="paleta"){h="Paleta prestada";b=S.paleta?`Te quedan ${S.paleta.left} de 3, hasta el ${S.paleta.vence}.`:""}
+  else if(a.id==="paleta"){h="Paleta prestada";b=S.paleta?`Te quedan ${palLeft("tac")} de ${PROMO("tac").palVeces} préstamos, hasta el ${palVence("tac")}.`:""}
   return `<div class="av-item ${a.un?"is-unread":""}" id="av-${a.id}"><span class="unread ${a.un?"on":""}"></span><div class="grow">
     <div class="between" style="align-items:flex-start"><p class="h">${h}</p><span class="ago">${a.ago}</span></div>
     <p class="small mut" style="margin-top:3px">${b}</p>${extra}</div></div>`;
@@ -1298,7 +1390,7 @@ let RS=[];
 function readRS(){RS.forEach((r,i)=>{["pa","r1","r2"].forEach(k=>r[k]=+$(`#${k}${i}`).value);r.us=$(`#us${i}`).value.trim();r.th=$(`#th${i}`).value.trim()})}
 function drawResults(){
   const opt=sel=>PEOPLE.map((p,i)=>`<option value="${i}" ${i===sel?"selected":""}>${p}</option>`).join("");
-  $("#sheetIn").innerHTML=`<div class="between" style="align-items:center"><h2 class="s" id="sheetTitle" style="font-size:20px">Resultados del turno</h2><button class="btn ghost" data-a="close">Cerrar</button></div>
+  $("#sheetIn").innerHTML=`<div class="between" style="align-items:center"><h2 class="s" id="sheetTitle" style="font-size:20px">Resultados del turno</h2><button class="xbtn" aria-label="Cerrar" data-a="close">${svg('<path d="M6 6l12 12M18 6L6 18"/>',22)}</button></div>
    <p class="small mut" style="margin-top:-8px">Domingo 29 · Club Tacurú · hasta 6 partidos</p>
    ${RS.map((r,i)=>`<div class="match"><div class="between" style="align-items:center"><b>Partido ${i+1}</b>${RS.length>1?`<button class="btn ghost" style="min-height:44px" data-a="rmres" data-id="${i}">Quitar</button>`:""}</div>
     <label for="pa${i}">Tu compañero o compañera</label><select class="field" id="pa${i}">${opt(r.pa)}</select>
@@ -1332,7 +1424,7 @@ function join(t){
   if(isIn(t)||free(t)<=0||blocked(t))return;
   const {pay}=calc(t),e={uid:CURU};
   if(S.opt.voucher&&lvIn(t.club)==="habitual"&&S.voucher[t.club]){e.useV=1;S.voucher[t.club]=false}
-  if(S.paleta&&S.opt.paleta&&S.paleta.left>0){e.paleta=1;S.paleta.left--}
+  if(S.paleta&&S.opt.paleta&&PROMO(t.club).paleta&&palLeft(t.club)>0){e.paleta=1;S.paleta.left--}
   t.ppl.push(e);S.opt={voucher:false,paleta:false};render();
   toast(`${t.padr?"Sos el padrino del turno":"Te sumaste"}. ${pay>0?"Tu parte: "+ars(pay):"Tu parte sale gratis"}. Lo agendamos en tu calendario.`);
 }
@@ -1386,17 +1478,20 @@ document.addEventListener("click",e=>{
    case "cancelno":S.cancelAsk=false;render();break;
    case "cancel":cancel(T());break;
    case "repl":startRepl(T());break;
-   case "palreq":{const t=T(),e=E(t);if(e.paleta||S.paleta.left<1)break;e.paleta=1;S.paleta.left--;render();toast(`Listo: el club te deja una paleta para este turno. Te quedan ${S.paleta.left} de 3.`);break}
+   case "palreq":{const t=T(),e=E(t);if(e.paleta||palLeft(t.club)<1)break;e.paleta=1;S.paleta.left--;render();toast(`Listo: el club te deja una paleta para este turno. Te quedan ${palLeft(t.club)} de ${PROMO(t.club).palVeces} préstamos.`);break}
    case "palrel":{const t=T(),e=E(t);if(!e.paleta)break;e.paleta=0;S.paleta.left++;render();toast("Liberaste la paleta para este turno.");break}
    case "replno":E(T()).repl=0;render();break;
-   case "menu":if(MODE==="club"){S.menu=!S.menu;render()}else if($("#accmenu").hidden)openMenu(el);else closeMenu();break;
+   case "menu":if(MODE==="club"){S.menu=!S.menu;S.accOpen=false;render()}else if($("#accmenu").hidden)openMenu(el);else closeMenu();break;
+   case "accopen":S.accOpen=!S.accOpen;if(MODE==="club"&&S.menu)render();else $("#accmenu").innerHTML=menuHTML();
+    // Las cuentas se despliegan arriba de los botones: se baja el menú para que queden a la vista.
+    {const m=$("#accmenu").hidden?$(".clubmenu"):$("#accmenu");if(m)m.scrollTop=m.scrollHeight}break;
    case "menuclose":closeMenu();if(S.menu){S.menu=false;render()}break;
    case "acc":switchAcc(id);document.body.classList.remove("demo-open");break;
    case "demo":{const o=document.body.classList.toggle("demo-open");$("#demoBtn").setAttribute("aria-expanded",o);break}
    case "resetask":S.resetAsk=true;render();break;
    case "resetno":S.resetAsk=false;render();break;
    case "resetok":DB=seedDB();CL=DB.shared.cl;S.resetAsk=false;S.menu=false;render(true);toast("Volvieron los datos de ejemplo.");break;
-   case "logout":SIGNED=false;MODE="jugador";S.menu=false;closeMenu();render(true);break;
+   case "logout":SIGNED=false;S.loggedOut=true;MODE="jugador";S.menu=false;closeMenu();render(true);break;
    case "theme":setTheme(id);if(MODE==="club")render();else $("#accmenu").innerHTML=menuHTML();break;
    case "finv":{S.fInvited=[...(S.fInvited||[]),id];const f=S.fijos.find(x=>x.id===id);render();toast(`Le mandamos a ${f.grupo} el link para pasar su turno fijo a la app.`);break}
    case "invsin":{S.invited=[...(S.invited||[]),id];const s=STATS_BY[CV].sin.find(x=>x.n===id);render();toast(`Le avisamos a ${first(s.con[0])} para que invite a ${first(id)} a su próximo turno.`);break}
@@ -1411,6 +1506,7 @@ document.addEventListener("click",e=>{
    case "fedit":S.fEdit=id;S.fDel=null;render();break;
    case "fdel":S.fDel=id;S.fEdit=null;render();break;
    case "fcancel":S.fEdit=S.fDel=null;render();break;
+   case "xdel":{const x=extras(CV).find(y=>y.id===id);if(!x)break;CL[CV].extras=(CL[CV].extras||[]).filter(y=>y.id!==id);plog(`Quitó: ${xWhat(x)} (${lcFirst(xPara(x))}, ${lcFirst(xWhen(x))})`);render();toast("Beneficio quitado.");break}
    case "fdelok":{const f=S.fijos.find(x=>x.id===id);S.fijos=S.fijos.filter(x=>x!==f);S.fDel=null;render();toast(`Diste de baja el turno fijo de ${f.grupo}. La cancha vuelve a publicarse en Padel Balance.`);break}
    case "gset":{
     const g=S.grid.find(x=>x.key===id);g.st=el.dataset.st;render();
@@ -1424,6 +1520,8 @@ document.addEventListener("click",e=>{
    case "dpen":{const d=S.debts.find(x=>x.id===id);d.st="pen";if(d.uid){DB.users[d.uid].penal=10;DB.users[d.uid].av.unshift({id:"n"+id,k:"pen",ref:id,sec:"hoy",un:1,ago:"ahora"})}render();toast(`Prioridad suspendida para ${first(d.who)} en sus próximos 10 turnos, en todos los clubes.`);break}
    case "join":join(T());break;
    case "seg":S.seg=id;render();break;
+   case "install":if(INSTALL){const ev=INSTALL;INSTALL=null;ev.prompt();ev.userChoice.catch(()=>{}).finally(()=>render())}else{S.instHelp=!S.instHelp;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML();else render()}break;
+   case "psub":S.psub=id;render();break;
    case "ntab":S.nivelTab=id;render();break;
    case "config":S.hdraft=null;closeMenu();go("config");break;
    case "hsrc":S.hdraft.src=id;render();break;
@@ -1471,6 +1569,7 @@ document.addEventListener("change",e=>{
   const a=e.target.dataset.a;
   if(a==="optv"){S.opt.voucher=e.target.checked;render()}
   else if(a==="optp"){S.opt.paleta=e.target.checked;render()}
+  else if(a==="xform"){const f=e.target.form,on=[f.querySelector("#px-tipo").value,f.querySelector("#px-cond").value];f.querySelectorAll("[data-x]").forEach(l=>l.hidden=!on.includes(l.dataset.x))}
   else if(a==="price"){
     const v=Math.round(+e.target.value);
     if(!(v>=1000)){e.target.value=CL[CV][e.target.dataset.id];toast("El precio tiene que ser de al menos $1.000.");return}
@@ -1490,6 +1589,37 @@ document.addEventListener("submit",e=>{
     if(from===TODAY){CL[CV].baja=baja;CL[CV].alta=alta}
     render();toast(from===TODAY?`Precio actualizado. En la app, un turno de 4 en baja demanda queda en ${ars(baja/4)} por persona.`:`Cambio programado para el ${longDate(from)}. Hasta entonces sigue el precio actual.`);return;
   }
+  if(fm==="extra"){
+    e.preventDefault();
+    const tipo=$("#px-tipo").value==="desc"?"desc":"premio",cond=$("#px-cond").value,err=m=>void($("#pxErr").textContent=m);
+    const pv=$("#px-para").value,x={id:"x"+Date.now(),tipo,cond,para:pv in LV?pv:"todos"},int=(id,lo,hi)=>{const v=+$(id).value;return Number.isInteger(v)&&v>=lo&&v<=hi?v:null};
+    if(tipo==="premio"){x.n=$("#px-n").value.trim();if(!x.n)return err("Escribí qué recibe, por ejemplo: tubo de pelotas gratis.")}
+    else{x.pct=int("#px-pct",1,50);if(x.pct==null)return err("El descuento va de 1 a 50%, en números enteros.");
+      if(cond!=="nivel"&&cond!=="siempre")return err("La app descuenta de la cancha según el nivel o para todos. Para un evento o una meta, cargalo como premio (por ejemplo: 20% en el tubo de pelotas).")}
+    if(cond==="cada"){x.cada=int("#px-cada",2,50);if(x.cada==null)return err("Elegí cada cuántos partidos: de 2 a 50.")}
+    else if(cond==="trae"){x.trae=int("#px-trae",1,20);if(x.trae==null)return err("Elegí cuántas personas nuevas: de 1 a 20.")}
+    else if(cond==="nivel"){const v=$("#px-lv").value;x.nivel=v in LV?v:"nuevo"}
+    else if(cond==="evento"){x.ev=$("#px-ev").value.trim();if(!x.ev)return err("Escribí el evento, por ejemplo: el torneo del sábado 12.")}
+    else if(cond!=="siempre")return;
+    CL[CV].extras=[...(CL[CV].extras||[]),x];plog(`Agregó: ${xWhat(x)} (${lcFirst(xPara(x))}, ${lcFirst(xWhen(x))})`);
+    render();toast(`Beneficio agregado: ${xWhat(x)}. Ya lo ven en la app.`);return;
+  }
+  if(fm==="promo"){
+    e.preventDefault();
+    const baja=+$("#pm-baja").value,alta=+$("#pm-alta").value,palVeces=+$("#pm-palv").value,palDias=+$("#pm-pald").value,err=m=>void($("#pmErr").textContent=m);
+    if(![baja,alta].every(v=>Number.isInteger(v)&&v>=0&&v<=50))return err("Los descuentos van de 0 a 50%, en números enteros.");
+    if(!(Number.isInteger(palVeces)&&palVeces>=1&&palVeces<=10))return err("La paleta se presta de 1 a 10 veces.");
+    if(!(Number.isInteger(palDias)&&palDias>=7&&palDias<=90))return err("El plazo de la paleta va de 7 a 90 días.");
+    const nu={gratis:$("#pm-gratis").checked,paleta:$("#pm-paleta").checked,voucher:$("#pm-voucher").checked,baja,alta,palVeces,palDias},old=PROMO(CV),onoff=v=>v?"activado":"desactivado",ch=[];
+    if(nu.gratis!==old.gratis)ch.push(`Primer partido gratis: ${onoff(nu.gratis)}`);
+    if(nu.paleta!==old.paleta)ch.push(`Paleta prestada: ${onoff(nu.paleta)}`);
+    if(nu.palVeces!==old.palVeces||nu.palDias!==old.palDias)ch.push(`Paleta: ${palVeces} veces en ${palDias} días (antes ${old.palVeces} en ${old.palDias})`);
+    if(nu.voucher!==old.voucher)ch.push(`Turno gratis al llegar a Habitual: ${onoff(nu.voucher)}`);
+    if(nu.baja!==old.baja||nu.alta!==old.alta)ch.push(`De la casa: ${baja}% en baja y ${alta}% en alta (antes ${old.baja}% y ${old.alta}%)`);
+    if(!ch.length)return err("No hay cambios para guardar.");
+    CL[CV].promo=nu;plog(ch.join(" · "));
+    render();toast("Promociones guardadas. La app ya muestra los precios con estos beneficios.");return;
+  }
   if(fm==="fnew"||fm==="fedit"){
     e.preventDefault();const id=e.target.dataset.id,f=readFijo(fm==="fnew"?"new":id);
     const err=!f.grupo?"Escribí el nombre del grupo o de quien reserva.":fijoClash(f,id);
@@ -1506,6 +1636,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#accme
 
 /* Cuenta y tema */
 const THEMES=[["light","Claro"],["dark","Oscuro"],["system","Sistema"]];
+const THEME_IC={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',system:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
 let THEME="system";
 function setTheme(v){
   THEME=v;
@@ -1517,19 +1648,19 @@ function accList(skip){
 }
 function menuHTML(){
   const a=CUR();
-  return `<div class="between" style="align-items:center"><h2 class="s" id="sheetTitle" style="font-size:20px">${esc(a.name)}</h2><button class="btn ghost" data-a="menuclose">Cerrar</button></div>
+  return `<div class="between" style="align-items:flex-start;gap:8px"><h2 class="s" id="sheetTitle" style="font-size:20px;line-height:28px">${esc(a.name)}</h2><div class="row" style="gap:4px;align-items:center;margin:-8px -6px 0 0;flex:none"><div class="themes" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button class="ticon" aria-pressed="${THEME===k}" aria-label="Tema ${l.toLowerCase()}" title="${l}" data-a="theme" data-id="${k}">${svg(THEME_IC[k],18)}</button>`).join("")}</div><button class="xbtn" aria-label="Cerrar" data-a="menuclose">${svg('<path d="M6 6l12 12M18 6L6 18"/>',22)}</button></div></div>
    <p class="small mut" style="margin-top:-8px">${a.sub}</p>
-   <h3 class="s" style="font-size:16px">Cambiar de cuenta</h3><div>${accList(a.id)}</div>
-   ${MODE==="club"?"":`<button class="btn line full" data-a="config">Configuración: horarios libres</button>`}
-   <h3 class="s" style="font-size:16px">Tema</h3>
-   <div class="seg three" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button aria-pressed="${THEME===k}" data-a="theme" data-id="${k}">${l}</button>`).join("")}</div>
+   ${MODE==="club"?"":`<button class="btn line full" data-a="config">Configuración: horarios libres</button>${installHTML()}`}
    ${MODE==="club"?(S.resetAsk?`<p class="small">Se borra todo lo que se hizo en la demo, para todas las cuentas, y vuelven los datos de ejemplo.</p><button class="btn danger solid full" data-a="resetok">Restaurar</button><button class="btn ghost full" data-a="resetno">Cancelar</button>`:`<button class="btn line full" data-a="resetask">Restaurar datos de ejemplo</button>`):""}
-   <button class="btn danger full" data-a="logout">Cerrar sesión</button>`;
+   ${S.accOpen?`<div>${accList(a.id)}</div>`:""}
+   <div class="accrow"><button class="btn line accto" data-a="accopen" aria-expanded="${!!S.accOpen}">Cambiar cuenta<span aria-hidden="true">${S.accOpen?"▾":"▴"}</span></button><button class="btn danger" data-a="logout">Cerrar sesión</button></div>`;
 }
 // El menú se abre debajo del avatar que lo llamó, alineado a su borde derecho.
 function openMenu(btn){
   const m=$("#accmenu"),sr=$("#screen").getBoundingClientRect(),br=btn.getBoundingClientRect();
-  m.innerHTML=menuHTML();m.style.top=(br.bottom-sr.top+8)+"px";m.style.right=Math.max(12,sr.right-br.right)+"px";
+  S.accOpen=false;m.innerHTML=menuHTML();m.style.top=(br.bottom-sr.top+8)+"px";m.style.right=m.style.left=Math.max(10,sr.right-br.right-8)+"px";
+  // En Inicio el menú tapa entera la tarjeta verde del próximo turno.
+  const hero=S.view==="inicio"&&sc.querySelector("section.hero");m.style.minHeight=hero?Math.max(0,hero.getBoundingClientRect().bottom-br.bottom)+"px":"";
   m.hidden=false;btn.setAttribute("aria-expanded","true");
 }
 function closeMenu(){$("#accmenu").hidden=true;document.querySelectorAll('[data-a="menu"]').forEach(b=>b.setAttribute("aria-expanded","false"))}
@@ -1540,10 +1671,31 @@ function switchAcc(id){
   MODE="jugador";CURU=id;S.opt={voucher:false,paleta:false};go("inicio");
 }
 const LOGO=sz=>`<svg class="logo" width="${sz}" height="${sz}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="#8DA38B"/><path class="lb" d="M44 72 C70 92 70 108 44 128 M156 72 C130 92 130 108 156 128" stroke-width="5"/><polyline class="lb" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="20"/><polyline class="ll" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="10"/></svg>`;
+/* Instalar la app: botón visible en vez de depender del aviso del navegador, que pasa inadvertido. */
+let INSTALL=null;
+// Si ya está instalada, en el navegador se avisa en vez de ofrecer instalarla de nuevo.
+const setInst=v=>{INSTALLED=v;try{v?localStorage.setItem("pb-installed","1"):localStorage.removeItem("pb-installed")}catch(e){}};
+let INSTALLED=false;try{INSTALLED=localStorage.getItem("pb-installed")==="1"}catch(e){}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;setInst(false);if(DB)render()});
+window.addEventListener("appinstalled",()=>{INSTALL=null;setInst(true);if(DB)render();toast("Listo: Padel Balance quedó en tu pantalla de inicio.")});
+const STANDALONE=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+if(STANDALONE())setInst(true);
+try{navigator.getInstalledRelatedApps&&navigator.getInstalledRelatedApps().then(a=>{if(a.length&&!INSTALLED){setInst(true);if(DB)render()}}).catch(()=>{})}catch(e){}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function installHTML(){
+  if(STANDALONE())return "";
+  if(INSTALLED&&!INSTALL)return `<p class="install small mut">${svg('<path d="M20 6 9 17l-5-5"/>',16)} Ya tenés la app instalada. Abrila desde el ícono de Padel Balance en tu pantalla de inicio.</p>`;
+  const help=S.instHelp?`<p class="small mut" style="margin-top:8px">${IOS?"En iPhone no se puede instalar con un toque: Safari no lo permite. Tocá Compartir (el cuadrado con la flecha) y después <b>Agregar a inicio</b>.":"Este navegador no deja instalarla con un toque desde acá. Abrí su menú (los tres puntos) y tocá <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>."}</p>`:"";
+  return `<div class="install"><button class="btn full" data-a="install">${svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',20)}Instalar la app en el celular</button>${help}</div>`;
+}
+// Pantalla inicial: antes de entrar se elige la cuenta. Es el inicio de sesión simulado.
 function vOut(){
-  return `<div class="pad"><div><p class="eyebrow">Pádel en tus horarios libres</p><h1 class="t brand" style="margin-top:2px">${LOGO(40)}Padel Balance</h1></div>
-   <p style="font-size:16px">Cerraste sesión.</p>
-   <section><h2 class="s" style="margin-bottom:4px">Iniciar sesión como</h2>${accList()}</section></div>`;
+  const grp=(t,club)=>`<section><h2 class="s" style="margin-bottom:4px">${t}</h2>${ACCOUNTS.filter(a=>!!a.club===club).map(a=>`<button class="acc" data-a="acc" data-id="${a.id}"><span class="av ${a.club?"app":"me"}">${esc(ini(a.name))}</span><span class="grow"><span class="tt">${esc(a.name)}</span><span class="sub">${a.sub}</span></span></button>`).join("")}</section>`;
+  return `<div class="pad"><div class="welcome">${LOGO(72)}<h1 class="t" style="margin-top:10px">Padel Balance</h1><p class="mut">Pádel en tus horarios libres, en canchas que estaban vacías.</p></div>
+   ${S.loggedOut?`<p class="small mut">Cerraste sesión.</p>`:""}
+   ${installHTML()}
+   <p style="font-size:17px;font-weight:600;margin:0">¿Con qué cuenta querés entrar?</p>
+   ${grp("Jugadores",false)}${grp("Clubes",true)}</div>`;
 }
 try{const t=localStorage.getItem("pb-theme");if(t)setTheme(t)}catch(e){}
 /* Sincronización con la API. Sin API (por ejemplo, en la vista previa) la demo funciona sola en el navegador. */
@@ -1594,6 +1746,8 @@ async function boot(){
   let acc=null;try{acc=localStorage.getItem("pb-acc")}catch(e){}
   if(/\/club\/?$/.test(location.pathname)||location.hash==="#club")acc="club";
   const ac=accOf(acc);if(ac&&ac.club){MODE="club";CV=ac.club}else if(PROF[acc])CURU=acc;
+  // La vista de jugadores arranca en la pantalla para elegir cuenta; el link del club entra directo al mostrador.
+  SIGNED=!!(ac&&ac.club&&/\/club\/?$|#club/.test(location.pathname+location.hash));if(!SIGNED)MODE="jugador";
   DB=seedDB();CL=DB.shared.cl;
   sc.innerHTML='<div class="pad"><p class="mut">Cargando…</p></div>';
   try{
@@ -1607,5 +1761,6 @@ async function boot(){
 boot();
 }
 </script>
+
 </body>
 </html>

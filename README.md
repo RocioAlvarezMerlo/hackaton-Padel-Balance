@@ -16,12 +16,12 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 - los turnos fijos de cada semana;
 - los turnos armados desde la app, con cuánto cobrarle a cada jugador y el registro de asistencia;
 - los cobros pendientes por cancelaciones tardías;
-- los precios por franja, con el historial de cambios y quién los hizo;
+- precios y promociones: los precios por franja y qué beneficios da el club a quien usa la app (primer partido gratis, cuántas veces y en cuántos días se presta la paleta, turno gratis al llegar a Habitual, descuentos de De la casa). El club también suma beneficios propios: un premio o un descuento, para qué nivel, y cuándo se gana (cada X partidos, por traer personas nuevas, al llegar a un nivel, en un evento o siempre). Cada cambio queda en un historial con quién lo hizo;
 - estadísticas de fidelización: cuántos jugadores vuelven y suben de nivel.
 
 ### Reglas
 
-- **Niveles por club:** Nuevo, Habitual (10 partidos) y De la casa (24). Cada club define sus beneficios.
+- **Niveles por club:** Nuevo, Habitual (10 partidos) y De la casa (24). Cada club define sus beneficios; los valores de abajo son los de ejemplo.
 - **Primer partido gratis** si en el turno hay al menos 4 personas nuevas en el club.
 - **Paleta prestada** hasta 3 veces en los primeros 30 días.
 - **Habitual:** un turno gratis al subir de nivel y prioridad en sus horarios.
@@ -34,20 +34,22 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 Abrí el link de jugadores en el celular y el de clubes en una computadora. Lo que hace uno aparece en el otro a los pocos segundos.
 
+Al entrar, la app pregunta con qué cuenta: Rocio Alvarez (Nuevo), Mica Sosa (Habitual), Yuliano Markevichi (De la casa), Club Tacurú o Pádel Costanera. Es el inicio de sesión simulado.
+
 El avatar de arriba a la derecha abre el menú de la cuenta:
 
-- **Cambiar de cuenta** entre Rocio Alvarez (Nuevo), Mica Sosa (Habitual), Yuliano Markevichi (De la casa), Club Tacurú y Pádel Costanera. Es el inicio de sesión simulado.
+- **Cambiar cuenta**, sin volver a la pantalla inicial.
 - **Configuración:** la grilla de horarios libres y la conexión con el calendario.
 - **Tema** claro, oscuro o el del sistema.
 - **Cerrar sesión.** En la cuenta del club, además, **Restaurar datos de ejemplo**.
 
 Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso para responder la encuesta de bienestar.
 
-Para instalarla en el celular: menú del navegador > "Agregar a pantalla de inicio".
+Para instalarla en el celular está el botón **Instalar la app en el celular**, en la pantalla inicial y en el menú de la cuenta. En Chrome o Edge para Android la instala con un toque; en iPhone muestra los pasos de Safari (Compartir > Agregar a inicio). Si ya está instalada, avisa que se abre desde el ícono.
 
 ## Qué está simulado
 
-- **Inicio de sesión:** no hay contraseñas. Se elige la cuenta desde el menú.
+- **Inicio de sesión:** no hay contraseñas. Se elige la cuenta en la pantalla inicial.
 - **Datos de ejemplo:** clubes, precios, personas e historial de cada cuenta. A partir de ahí, todo lo que se hace queda guardado.
 - **Calendario y avisos:** la conexión con el calendario, las notificaciones push y el reemplazo de un lugar están simulados.
 - **La fecha:** la demo transcurre el martes 1 de diciembre de 2026 a las 18 h.
