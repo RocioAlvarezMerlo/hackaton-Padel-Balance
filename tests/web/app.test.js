@@ -114,3 +114,46 @@ test("beneficios propios: tipos, nivel al que van dirigidos e historial", async 
   assert.doesNotMatch(mica, /Tubo de pelotas/);
   assert.deepEqual(a.errors, []);
 });
+
+test("organizar: ofrece los próximos días con fecha real, no solo dos", async () => {
+  const a = await open();
+  a.click('[data-a="acc"][data-id="nuevo"]');
+  a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
+  const days = [...a.d.querySelectorAll('[data-a="oday"]')].map(b => b.dataset.id);
+  assert.ok(days.length >= 4, days.join(","));
+  const iso = days[days.length - 1], d = new Date(iso + "T12:00:00");
+  a.click(`[data-a="oday"][data-id="${iso}"]`);
+  const slots = [...a.d.querySelectorAll('[data-a="oslot"]')].map(b => T(b.textContent));
+  assert.ok(slots.length && slots.every(t => t.includes(` ${d.getDate()},`)), slots.join(" | "));
+  assert.deepEqual(a.errors, []);
+});
+
+test("quien organiza elige: cancelar el turno para todos o solo su lugar", async () => {
+  const a = await open();
+  a.click('[data-a="acc"][data-id="nuevo"]');
+  a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
+  a.click('[data-a="publish"]');
+  a.click('[data-a="cancelask"]');
+  assert.ok(a.q('[data-a="cancelall"]'));
+  assert.match(a.text(), /Cancelar solo mi lugar/);
+  const turno = a.text(".pad h1.t");
+  a.click('[data-a="cancelall"]');
+  assert.equal(a.q('[data-a="cancelall"]'), null);
+  a.click('[data-a="organizar"]');
+  assert.ok(a.text().includes(turno.split(" a ")[0]), "el horario vuelve a estar libre para organizar");
+  assert.match(a.q("#toast").textContent, /Cancelaste el turno/);
+  assert.deepEqual(a.errors, []);
+});
+
+test("reloj real: encabezado con la fecha de hoy y horas que faltan contadas desde ahora", async () => {
+  const a = await open();
+  a.click('[data-a="acc"][data-id="nuevo"]');
+  const now = new Date();
+  assert.match(a.text(".pad .eyebrow"), new RegExp(`${now.getDate()} de `));
+  a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="seg"][data-id="mios"]');
+  a.click('[data-a="turno"][data-id="1"]'); a.click('[data-a="cancelask"]');
+  const tomorrow8 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8);
+  const h = Math.floor((tomorrow8 - now) / 36e5);
+  assert.match(a.text("#cancelBox"), new RegExp(`Faltan ${h} horas`));
+  assert.deepEqual(a.errors, []);
+});

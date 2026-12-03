@@ -422,10 +422,10 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
     <div class="box">
       <h2>Qué probar</h2>
       <ol>
-        <li><b>Rocio (Nuevo):</b> en Turnos, sumate al viernes 4 en Pádel Costanera. Con vos son 4 nuevos y tu parte sale gratis. Pedí la paleta.</li>
-        <li><b>Rocio:</b> el jueves 3 a las 08:00 está reservado para alguien De la casa. Pasá a <b>Yuliano</b> y apadrinalo, con su descuento.</li>
+        <li><b>Rocio (Nuevo):</b> en Turnos, sumate al turno de las 08:00 en Pádel Costanera. Con vos son 4 nuevos y tu parte sale gratis. Pedí la paleta.</li>
+        <li><b>Rocio:</b> el turno de Club Tacurú que busca padrino está reservado para alguien De la casa. Pasá a <b>Yuliano</b> y apadrinalo, con su descuento.</li>
         <li><b>Mica (Habitual):</b> usá el turno gratis de Club Tacurú al sumarte a un turno ahí.</li>
-        <li><b>Rocio:</b> cancelá el miércoles (faltan menos de 24 h). En el <b>club</b>, Cobros pendientes, marcá si pagó.</li>
+        <li><b>Rocio:</b> cancelá tu turno de mañana a las 08:00 (si faltan menos de 24 h, tiene cargo). En el <b>club</b>, Cobros pendientes, marcá si pagó.</li>
         <li><b>Club:</b> en Turnos de la app, cobrale a Rocio (le suma un partido) y cerrá el turno: a Rocio le llega la encuesta de bienestar en la campana.</li>
         <li><b>Club:</b> en Canchas, marcá una cancha como reservada por otro medio: desaparece de "Organizar uno".</li>
         <li><b>Pádel Costanera:</b> el segundo club tiene su propio mostrador, con sus canchas, precios, turnos fijos y estadísticas.</li>
@@ -447,7 +447,7 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
         <li>Si el primer partido gratis aplica en turnos apadrinados, donde nunca se llega a 4 nuevos.</li>
         <li>El plazo para abonar una cancelación tardía antes de perder la prioridad. En la demo, 7 días.</li>
       </ul>
-      <p class="profdesc">Nombres, clubes, precios e historial son de ejemplo. La demo transcurre el martes 1 de diciembre de 2026 a las 18 h.</p>
+      <p class="profdesc">Nombres, clubes, precios e historial son de ejemplo. Los turnos de ejemplo se acomodan a los próximos días y las horas se cuentan con la hora real.</p>
     </div>
   </aside>
   <button class="demobtn" id="demoBtn" data-a="demo" hidden aria-controls="side" aria-expanded="false">Demo</button>
@@ -488,22 +488,25 @@ let CL;
 // Grilla de Club Tacurú: cq = turno de Padel Balance, pub = publicado y libre, tel = reservado por teléfono, off = sin publicar.
 // Los clubes abren de 08 a 24 h; alta demanda de 18 a 22 h, el resto baja.
 const HRS=[["08:00","10:00","baja"],["10:00","12:00","baja"],["12:00","14:00","baja"],["14:00","16:00","baja"],["16:00","18:00","baja"],["18:00","20:00","alta"],["20:00","22:00","alta"],["22:00","00:00","baja"]];
-const GDAYS=[{day:"Miércoles 2",dd:"Mié 2",wd:"Miércoles",off:0},{day:"Jueves 3",dd:"Jue 3",wd:"Jueves",off:24},{day:"Viernes 4",dd:"Vie 4",wd:"Viernes",off:48},{day:"Sábado 5",dd:"Sáb 5",wd:"Sábado",off:72}];
-const HOST_DD=["Mié 2","Jue 3"]; // días que se ofrecen al organizar un turno
+// La demo usa la fecha y la hora reales. Los turnos y canchas guardan su fecha (iso); el día y las horas que faltan se calculan al mostrar.
+const pad2=n=>String(n).padStart(2,"0");
+const isoOf=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return isoOf(d)};
+const NEXT=n=>addDays(TODAY,n);
+const WD3=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],MON3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const hoursTo=(iso,ini)=>Math.floor((new Date(`${iso}T${ini}:00`)-Date.now())/36e5);
+const shortDate=iso=>{const d=new Date(iso+"T12:00:00");return `${d.getDate()} ${MON3[d.getMonth()]}`};
+const nowStamp=()=>{const d=new Date();return `${shortDate(isoOf(d))} ${d.getFullYear()} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+const relDay=iso=>iso===TODAY?"hoy":iso===NEXT(1)?"mañana":"";
 const WD=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
-const HBASE={"08:00":14,"10:00":16,"12:00":18,"14:00":20,"16:00":22,"18:00":24,"20:00":26,"22:00":28};
 function grid0(){
   const g=[];
-  GDAYS.forEach(d=>HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>g.push({key:`tac|${d.dd}|${a}|${c}`,club:"tac",day:d.day,dd:d.dd,ini:a,fin:b,dem,cancha:c,wd:d.wd,h:HBASE[a]+d.off,st:"pub"}))));
-  const set=(dd,a,c,st,tid)=>{const x=g.find(y=>y.key===`tac|${dd}|${a}|${c}`);x.st=st;if(tid)x.tid=tid};
-  set("Mié 2","08:00",2,"cq",1);set("Jue 3","08:00",1,"cq",2);set("Jue 3","20:00",3,"cq",3);
-  set("Mié 2","08:00",1,"tel");set("Mié 2","18:00",1,"tel");set("Mié 2","18:00",2,"tel");set("Mié 2","20:00",1,"tel");set("Jue 3","18:00",1,"tel");set("Jue 3","20:00",1,"tel");
+  [1,2,3,4].forEach(o=>{const iso=NEXT(o);HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>g.push({key:`tac|${iso}|${a}|${c}`,club:"tac",iso,ini:a,fin:b,dem,cancha:c,st:"pub"})))});
+  const set=(o,a,c,st,tid)=>{const x=g.find(y=>y.key===`tac|${NEXT(o)}|${a}|${c}`);x.st=st;if(tid)x.tid=tid};
+  set(1,"08:00",2,"cq",1);set(2,"08:00",1,"cq",2);set(2,"20:00",3,"cq",3);
+  set(1,"08:00",1,"tel");set(1,"18:00",1,"tel");set(1,"18:00",2,"tel");set(1,"20:00",1,"tel");set(2,"18:00",1,"tel");set(2,"20:00",1,"tel");
   return g;
 }
-const COS_SLOTS=[
- {key:"cos|Jue 3|08:00|2",club:"cos",day:"Jueves 3",dd:"Jue 3",wd:"Jueves",ini:"08:00",fin:"10:00",h:38,dem:"baja",cancha:2},
- {key:"cos|Sáb 5|08:00|1",club:"cos",day:"Sábado 5",dd:"Sáb 5",wd:"Sábado",ini:"08:00",fin:"10:00",h:86,dem:"baja",cancha:1}
-];
 // Horarios libres de cada jugador: franjas de 2 h para días de semana (wk) y fines de semana (we).
 const FRANJAS=HRS.map(h=>h[0]);
 const CAL_BUSY=["10:00","12:00","14:00","16:00"]; // calendario de ejemplo: trabajo de lunes a viernes de 10 a 18 h
@@ -516,7 +519,7 @@ const freeForMe=x=>fitsMe(x.wd,x.ini);
 const turnoFits=t=>fitsMe(t.day.split(" ")[0],t.ini);
 // Toda cancha libre se publica sola. La bloquean un turno de Padel Balance, un turno fijo o una reserva por otro medio.
 const fijoOf=g=>S.fijos.find(f=>(f.club||"tac")===(g.club||"tac")&&f.dia===g.wd&&f.ini===g.ini&&f.cancha===g.cancha);
-const eff=g=>g.st==="cq"?"cq":fijoOf(g)?"fijo":g.st;
+const eff=g=>g.st==="cq"?"cq":g.h<0?"past":fijoOf(g)?"fijo":g.st;
 const FIJOS0=()=>[
  {id:"f1",club:"tac",grupo:"Los del jueves (Marcos Díaz)",dia:"Jueves",ini:"18:00",cancha:2},
  {id:"f2",club:"tac",grupo:"Oficina Sur",dia:"Miércoles",ini:"20:00",cancha:3},
@@ -525,22 +528,32 @@ const FIJOS0=()=>[
  {id:"f5",club:"cos",grupo:"Los Acosta",dia:"Viernes",ini:"18:00",cancha:2}
 ];
 // Una entrada por día y horario: si hay varias canchas libres, se ofrece la de número más bajo.
-// Filtro de calendario del mostrador. La demo transcurre el martes 1 de diciembre de 2026 a las 18 h.
-const TODAY="2026-12-01",MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+// Filtro de calendario del mostrador: desde hoy en adelante.
+const TODAY=isoOf(new Date()),MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function dayInfo(iso){
-  const d=new Date(iso+"T12:00:00"),wd=WD[(d.getDay()+6)%7],n=d.getDate(),dec=d.getMonth()===11&&d.getFullYear()===2026;
-  const known=GDAYS.find(g=>g.wd===wd&&dec&&g.day.endsWith(" "+n));
-  const days=Math.round((d-new Date(TODAY+"T12:00:00"))/864e5);
-  return {iso,wd,day:`${wd} ${n}${dec?"":` de ${MONTHS[d.getMonth()]}`}`,k:known?known.dd:iso,days};
+  const d=new Date(iso+"T12:00:00"),i=(d.getDay()+6)%7,wd=WD[i],n=d.getDate(),same=iso.slice(0,7)===TODAY.slice(0,7);
+  return {iso,wd,day:`${wd} ${n}${same?"":` de ${MONTHS[d.getMonth()]}`}`,dd:`${WD3[i]} ${n}`,k:iso};
+}
+// Completa día, nombre y horas que faltan a partir de la fecha guardada.
+function stamp(x){const i=dayInfo(x.iso);x.day=i.day;x.dd=i.dd;x.wd=i.wd;x.h=hoursTo(x.iso,x.ini);return x}
+// Los datos de ejemplo acompañan al calendario: cada día nuevo, turnos y canchas se corren los días que pasaron.
+function roll(){
+  const sh=DB.shared,a=sh.anchor;if(!a||a>=TODAY)return;
+  const n=Math.round((new Date(TODAY+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+  sh.turnos.forEach(t=>t.iso=addDays(t.iso,n));
+  sh.grid.forEach(g=>{g.iso=addDays(g.iso,n);g.key=`${g.club}|${g.iso}|${g.ini}|${g.cancha}`});
+  sh.anchor=TODAY;
 }
 // Crea la grilla de un día la primera vez que se mira: todo libre, salvo lo que bloqueen los turnos fijos.
 function ensureDay(iso,club=CV){
   const i=dayInfo(iso);if(S.grid.some(g=>g.key.startsWith(`${club}|${i.k}|`)))return;
-  HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>S.grid.push({key:`${club}|${i.k}|${a}|${c}`,club,day:i.day,dd:i.k,ini:a,fin:b,dem,cancha:c,wd:i.wd,h:i.days*24+(+a.slice(0,2))-18,st:i.days*24+(+a.slice(0,2))-18<0?"past":"pub"})));
-  S.turnos.filter(t=>t.club===club&&t.dd===i.k).forEach(t=>{const g=S.grid.find(x=>x.key===`${club}|${i.k}|${t.ini}|${t.cancha}`);if(g){g.st="cq";g.tid=t.id}});
+  HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>S.grid.push(stamp({key:`${club}|${i.k}|${a}|${c}`,club,iso,ini:a,fin:b,dem,cancha:c,st:"pub"}))));
+  S.turnos.filter(t=>t.club===club&&t.iso===iso).forEach(t=>{const g=S.grid.find(x=>x.key===`${club}|${i.k}|${t.ini}|${t.cancha}`);if(g){g.st="cq";g.tid=t.id}});
 }
-const shiftDay=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);const s=d.toISOString().slice(0,10);return s<TODAY?TODAY:s};
-const hostSlots=()=>{const seen=new Set();return [...S.grid.filter(x=>eff(x)==="pub"&&freeForMe(x)&&HOST_DD.includes(x.dd)),...COS_SLOTS].sort((a,b)=>a.h-b.h||a.cancha-b.cancha).filter(x=>{const k=x.club+x.dd+x.ini;if(seen.has(k))return false;seen.add(k);return true})};
+const shiftDay=(iso,n)=>{const s=addDays(iso,n);return s<TODAY?TODAY:s};
+// Al organizar se ofrecen los próximos días de la grilla de cada club; la grilla de un día se crea la primera vez que se mira.
+const HOST_ISO=[0,1,2,3,4].map(NEXT);
+const hostSlots=()=>{const seen=new Set();HOST_ISO.forEach(d=>Object.keys(CL).forEach(c=>ensureDay(d,c)));return S.grid.filter(x=>eff(x)==="pub"&&x.h>0&&freeForMe(x)&&HOST_ISO.includes(x.iso)).sort((a,b)=>a.h-b.h||a.cancha-b.cancha).filter(x=>{const k=x.club+x.iso+x.ini;if(seen.has(k))return false;seen.add(k);return true})};
 let MODE="jugador";
 // Cuentas de la demo. Cambiar de cuenta es el inicio de sesión simulado.
 const ACCOUNTS=[
@@ -557,7 +570,8 @@ let CV="tac"; // club que muestra el mostrador
 const clubAcc=()=>ACCOUNTS.find(a=>a.club===CV);
 const CUR=()=>MODE==="club"?clubAcc():accOf(S.k);
 const ofClub=l=>(l||[]).filter(x=>(x.club||"tac")===CV);
-const DAYS=["Mié","Jue","Vie","Sáb","Dom","Lun","Hoy"],SUG=[4,4,4,2,2,4,4];
+// Últimos 7 días, terminando hoy. Los fines de semana se sugieren menos consejos.
+const DAYS=[...[-6,-5,-4,-3,-2,-1].map(i=>dayInfo(addDays(TODAY,i)).dd.split(" ")[0]),"Hoy"],SUG=[-6,-5,-4,-3,-2,-1,0].map(i=>["Sáb","Dom"].includes(dayInfo(addDays(TODAY,i)).dd.split(" ")[0])?2:4);
 const TIPS=[
  {t:"Caminá 15 minutos después de comer",w:"Ayuda a la digestión y a bajar el azúcar después de la comida.",min:15,walk:1},
  {t:"Pausa activa de 3 minutos",w:"Llevás casi 2 horas sentada. Estirá cuello, hombros y espalda.",min:3},
@@ -592,11 +606,11 @@ const PROF={
 };
 const P=(n,o={})=>({n,app:!NOAPP.has(n),...o});
 const BASE=()=>[
- {id:1,club:"tac",day:"Miércoles 2",dd:"Mié 2",ini:"08:00",fin:"10:00",h:14,dem:"baja",cap:6,cancha:2,ppl:[P("Lu Ortiz",{lv:"habitual",org:1}),P("Martín Díaz",{nc:1}),P("Pablo Ríos"),{uid:"nuevo"}]},
- {id:2,club:"tac",day:"Jueves 3",dd:"Jue 3",ini:"08:00",fin:"10:00",h:38,dem:"baja",cap:4,cancha:1,padr:1,ppl:[P("Vale Ríos",{nc:1,org:1}),P("Nico Leiva",{nc:1}),P("Flor Núñez",{nc:1})]},
- {id:3,club:"tac",day:"Jueves 3",dd:"Jue 3",ini:"20:00",fin:"22:00",h:50,dem:"alta",cap:4,cancha:3,ppl:[P("Sofi Benítez",{lv:"casa",org:1}),P("Caro Gómez"),{uid:"habitual"}]},
- {id:4,club:"cos",day:"Viernes 4",dd:"Vie 4",ini:"08:00",fin:"10:00",h:62,dem:"baja",cap:6,cancha:1,ppl:[P("Juan Pérez",{nc:1,org:1}),P("Ana Villalba",{nc:1}),P("Leo Acosta",{nc:1,app:false})]},
- {id:5,club:"cos",day:"Sábado 5",dd:"Sáb 5",ini:"10:00",fin:"12:00",h:88,dem:"baja",cap:4,cancha:2,ppl:[P("Lu Ortiz",{lv:"habitual",org:1}),P("Abril Sosa",{lv:"habitual"}),P("Santi Paz",{app:false})]}
+ {id:1,club:"tac",iso:NEXT(1),ini:"08:00",fin:"10:00",dem:"baja",cap:6,cancha:2,ppl:[P("Lu Ortiz",{lv:"habitual",org:1}),P("Martín Díaz",{nc:1}),P("Pablo Ríos"),{uid:"nuevo"}]},
+ {id:2,club:"tac",iso:NEXT(2),ini:"08:00",fin:"10:00",dem:"baja",cap:4,cancha:1,padr:1,ppl:[P("Vale Ríos",{nc:1,org:1}),P("Nico Leiva",{nc:1}),P("Flor Núñez",{nc:1})]},
+ {id:3,club:"tac",iso:NEXT(2),ini:"20:00",fin:"22:00",dem:"alta",cap:4,cancha:3,ppl:[P("Sofi Benítez",{lv:"casa",org:1}),P("Caro Gómez"),{uid:"habitual"}]},
+ {id:4,club:"cos",iso:NEXT(3),ini:"08:00",fin:"10:00",dem:"baja",cap:6,cancha:1,ppl:[P("Juan Pérez",{nc:1,org:1}),P("Ana Villalba",{nc:1}),P("Leo Acosta",{nc:1,app:false})]},
+ {id:5,club:"cos",iso:NEXT(4),ini:"08:00",fin:"10:00",dem:"baja",cap:4,cancha:2,ppl:[P("Lu Ortiz",{lv:"habitual",org:1}),P("Abril Sosa",{lv:"habitual"}),P("Santi Paz",{app:false})]}
 ];
 // Categoría que cada persona cargó en la app; quien no usa la app no tiene.
 const CAT={"Lu Ortiz":"6","Martín Díaz":"7","Sofi Benítez":"5","Vale Ríos":"8","Nico Leiva":"8","Flor Núñez":"8","Juan Pérez":"8","Ana Villalba":"7","Abril Sosa":"6","Cami Ruiz":"7"};
@@ -618,9 +632,9 @@ function avisos(k){
 const USERF=["wb","horarios","played","voucher","paleta","cat","today","addWalk","addPausa","tipI","mood","last","av","penal","pedido"];
 const SHARED=["turnos","grid","fijos","prices","debts","invited","fInvited"];
 const userSeed=k=>{const p=PROF[k],W=WB0[k];return {wb:p.mood.map((m,i)=>({f:m[1],emo:W.e[i],cuerpo:W.c[i],grupo:W.g[i],desc:W.d[i],volver:1})),horarios:HOR0(),played:{...p.played},voucher:{...p.voucher},paleta:p.paleta?{...p.paleta}:null,cat:p.cat,today:p.week.tips[6],addWalk:0,addPausa:0,tipI:0,mood:p.mood.map(m=>[...m]),last:LAST(),av:avisos(k),penal:0,pedido:false}};
-const seedDB=()=>({shared:{turnos:BASE(),grid:grid0(),fijos:FIJOS0(),prices:PRICES0(),debts:[{id:"d0",who:"Nico Leiva",club:"tac",amt:4500,turno:"Sáb 28 · 10:00",st:"pend"},{id:"d1",who:"Leo Acosta",club:"cos",amt:4125,turno:"Vie 27 · 08:00",st:"pend"}],invited:[],fInvited:[],cl:JSON.parse(JSON.stringify(CL0))},users:{nuevo:userSeed("nuevo"),habitual:userSeed("habitual"),casa:userSeed("casa")}});
+const seedDB=()=>({shared:{turnos:BASE(),grid:grid0(),fijos:FIJOS0(),prices:PRICES0(),debts:[{id:"d0",who:"Nico Leiva",club:"tac",amt:4500,turno:`${dayInfo(addDays(TODAY,-3)).dd} · 10:00`,st:"pend"},{id:"d1",who:"Leo Acosta",club:"cos",amt:4125,turno:`${dayInfo(addDays(TODAY,-4)).dd} · 08:00`,st:"pend"}],anchor:TODAY,v:2,invited:[],fInvited:[],cl:JSON.parse(JSON.stringify(CL0))},users:{nuevo:userSeed("nuevo"),habitual:userSeed("habitual"),casa:userSeed("casa")}});
 let DB,CURU="nuevo";
-const UI={view:"inicio",back:"inicio",turnoId:null,seg:"libres",nivelTab:"clubs",org:null,cancelAsk:false,menu:false,resetAsk:false,gdate:"2026-12-02",wtab:"semana",opt:{voucher:false,paleta:false},fEdit:null,fDel:null,ctab:"canchas"};
+const UI={view:"inicio",back:"inicio",turnoId:null,seg:"libres",nivelTab:"clubs",org:null,cancelAsk:false,menu:false,resetAsk:false,gdate:TODAY,wtab:"semana",opt:{voucher:false,paleta:false},fEdit:null,fDel:null,ctab:"canchas"};
 // S junta la pantalla, los datos del club y los del jugador actual, así el resto del código lee un solo objeto.
 const S=new Proxy(UI,{
   get:(o,k)=>k==="k"?CURU:k==="p"?PROF[CURU]:SHARED.includes(k)?DB.shared[k]:USERF.includes(k)?DB.users[CURU][k]:o[k],
@@ -639,7 +653,7 @@ const free=t=>t.cap-t.ppl.length;
 const myNew=c=>S.played[c]===0;
 // Promociones que cada club ofrece a quienes usan la app; un club sin configuración tiene todas activas.
 const PROMO=c=>({gratis:true,paleta:true,voucher:true,baja:15,alta:5,palVeces:3,palDias:30,...((CL[c]||{}).promo||{})});
-// La paleta se cuenta por usos (el perfil arranca con 3 disponibles) y vence a los N días del primer partido, el 19 de noviembre.
+// La paleta se cuenta por usos (el perfil arranca con 3 disponibles) y vence a los N días del primer partido, hace 12 días.
 // Beneficios propios de cada club: qué se recibe (un premio o un % sobre la cancha) y cuándo.
 const LVR={nuevo:0,habitual:1,casa:2};
 const xNorm=x=>x.cond?{para:"todos",...x}:{...x,para:"todos",tipo:x.pct?"desc":"premio",cond:x.lv==="todos"?"siempre":"nivel",nivel:x.lv};
@@ -651,10 +665,10 @@ const xWhen=x=>({cada:`Cada ${x.cada} partidos en el club`,trae:`Por traer ${x.t
 const xWhat=(x,yo)=>x.tipo==="desc"?`${x.pct}% en ${yo?"tu":"su"} parte de la cancha`:x.n;
 // La app solo calcula el descuento en la cancha, y solo cuando depende del nivel o es para todos; los premios los entrega el club.
 // Cada cambio de promociones queda registrado con quién lo hizo, como el historial de precios.
-function plog(what){const who=$("#pm-who")?$("#pm-who").value:STAFF_BY[CV][0];S.pmWho=who;CL[CV].promoLog=[...(CL[CV].promoLog||[]),{at:"1 dic 2026 · 18:00",who,what}]}
+function plog(what){const who=$("#pm-who")?$("#pm-who").value:STAFF_BY[CV][0];S.pmWho=who;CL[CV].promoLog=[...(CL[CV].promoLog||[]),{at:nowStamp(),who,what}]}
 const xDisc=(c,lv)=>extras(c).filter(x=>x.tipo==="desc"&&x.pct>0&&xFor(x,lv)&&(x.cond==="siempre"||x.cond==="nivel"&&(x.nivel==="nuevo"?lv==="nuevo":LVR[lv]>=LVR[x.nivel])));
 const palLeft=c=>Math.max(0,PROMO(c).palVeces-(3-S.paleta.left));
-const palVence=c=>{const d=new Date(2026,10,19);d.setDate(d.getDate()+PROMO(c).palDias);return d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})};
+const palVence=c=>longDate(addDays(TODAY,PROMO(c).palDias-12));
 const lvIn=c=>lvOf(S.played[c]);
 const newCount=t=>t.ppl.filter(x=>!isMe(x)&&ncOf(t,x)).length+(myNew(t.club)?1:0);
 const blocked=t=>t.padr&&!isIn(t)&&lvIn(t.club)!=="casa";
@@ -703,6 +717,7 @@ window.addEventListener("popstate",e=>{
 });
 function render(top){
   const y=sc.scrollTop;
+  roll();S.turnos.forEach(stamp);S.grid.forEach(stamp);
   if(!SIGNED){sc.innerHTML=vOut();$("#nav").hidden=true;$("#fab").hidden=true;renderClub();return}
   sc.innerHTML=({encuesta:vEncuesta,config:vConfig,inicio:vInicio,turnos:vTurnos,semana:vSemana,avisos:vAvisos,nivel:vNivel,turno:vTurno,organizar:vOrganizar})[S.view]();
   $("#nav").hidden=["turno","organizar","config","encuesta"].includes(S.view);
@@ -740,7 +755,7 @@ function renderClub(){
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===MODE));
   const el=$("#clubp");el.hidden=MODE!=="club";if(MODE!=="club")return;
   const pend=ofClub(S.debts).filter(d=>d.st==="pend").length;
-  el.innerHTML=`<div class="between" style="align-items:flex-start;gap:12px"><div><p class="eyebrow">Mostrador · martes 1 de diciembre</p><h1>${CL[CV].n}</h1><p class="small mut" style="margin-top:4px">3 canchas · adherido a Padel Balance</p></div><div style="flex:none">${meBtn()}</div></div>
+  el.innerHTML=`<div class="between" style="align-items:flex-start;gap:12px"><div><p class="eyebrow">Mostrador · ${todayTxt()}</p><h1>${CL[CV].n}</h1><p class="small mut" style="margin-top:4px">3 canchas · adherido a Padel Balance</p></div><div style="flex:none">${meBtn()}</div></div>
    ${S.menu?`<div class="clubmenu" role="dialog" aria-label="Tu cuenta">${menuHTML()}</div>`:""}
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas</button>
@@ -836,7 +851,8 @@ const PRICES0=()=>[
  {id:"p3",club:"cos",at:"3 ago 2026 · 11:05",from:"2026-08-04",who:"Marina Gil (encargada)",baja:30000,alta:50000},
  {id:"p4",club:"cos",at:"30 sep 2026 · 09:20",from:"2026-10-01",who:"Marina Gil (encargada)",baja:33000,alta:54000}
 ];
-const longDate=iso=>{const d=new Date(iso+"T12:00:00");return `${d.getDate()} de ${MONTHS[d.getMonth()]}${d.getFullYear()!==2026?" de "+d.getFullYear():""}`};
+const longDate=iso=>{const d=new Date(iso+"T12:00:00");return `${d.getDate()} de ${MONTHS[d.getMonth()]}${iso.slice(0,4)!==TODAY.slice(0,4)?" de "+d.getFullYear():""}`};
+const todayTxt=()=>`${dayInfo(TODAY).wd.toLowerCase()} ${longDate(TODAY)}`;
 function priceState(p){const cur=S.prices.filter(x=>(x.club||"tac")===(p.club||"tac")&&x.from<=TODAY).reduce((b,x)=>!b||x.from>=b.from?x:b,null);return p.from>TODAY?"Programado":p===cur?"Vigente":"Anterior"}
 function cPrecios(){
   const PL=ofClub(S.prices),cur=PL.find(p=>priceState(p)==="Vigente"),next=PL.filter(p=>priceState(p)==="Programado").sort((a,b)=>a.from<b.from?-1:1)[0];
@@ -994,22 +1010,22 @@ const avatar=(x,cls="")=>isMe(x)?`<span class="av me ${cls}">${esc(ini(ME()))}</
 
 /* Inicio */
 function vInicio(){
-  const mine=S.turnos.filter(isIn).sort((a,b)=>a.h-b.h),t=mine[0];
+  const mine=S.turnos.filter(t=>isIn(t)&&t.h>=0).sort((a,b)=>a.h-b.h),t=mine[0];
   let hero;
   if(t){
     const n=free(t);
     hero=`<section class="hero">
       <p class="lbl">Tu próximo turno</p>
-      <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><span class="big">${t.ini}</span><span style="font-size:16px">${t.h<24?"mañana, ":""}${t.day.split(" ")[0].toLowerCase()} ${t.day.split(" ")[1]}</span></div>
+      <div class="row" style="align-items:baseline;gap:10px;margin-top:6px"><span class="big">${t.ini}</span><span style="font-size:16px">${relDay(t.iso)?relDay(t.iso)+", ":""}${t.day.toLowerCase()}</span></div>
       <p style="margin-top:6px">${CL[t.club].n}, cancha ${t.cancha} · hasta las ${t.fin}</p>
       <div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap">${t.ppl.slice(0,6).map(x=>avatar(x)).join("")}${Array.from({length:Math.max(0,n)},()=>'<span class="av free"></span>').join("")}<span class="small" style="margin-left:6px">${n>0?(n===1?"Falta 1":`Faltan ${n}`):"Completo"}</span></div>
       <div class="row" style="gap:8px;margin-top:16px"><button class="btn grow" data-a="turno" data-id="${t.id}">Ver turno</button><button class="btn line" data-a="cantgo" data-id="${t.id}">No puedo ir</button></div>
     </section>`;
   }else hero=`<section class="hero"><p class="lbl">Tu próximo turno</p><p style="margin:8px 0 14px;font-size:16px">No tenés turnos esta semana. Hay canchas libres en tus horarios.</p><button class="btn full" data-a="tab" data-id="turnos">Buscar un turno</button></section>`;
   const tip=TIPS[S.tipI%TIPS.length],done=S.today;
-  const sug=S.turnos.filter(x=>!isIn(x)&&free(x)>0&&!blocked(x)&&turnoFits(x)).sort((a,b)=>(a.dem===b.dem?0:a.dem==="baja"?-1:1)||a.h-b.h).slice(0,2);
+  const sug=S.turnos.filter(x=>!isIn(x)&&x.h>=0&&free(x)>0&&!blocked(x)&&turnoFits(x)).sort((a,b)=>(a.dem===b.dem?0:a.dem==="baja"?-1:1)||a.h-b.h).slice(0,2);
   return `<div class="pad">
-   <div class="between" style="align-items:flex-start"><div><p class="eyebrow">Martes 1 de diciembre</p><h1 class="t" style="margin-top:2px">Hola, ${esc(first(ME()))}</h1></div>
+   <div class="between" style="align-items:flex-start"><div><p class="eyebrow">${todayTxt().replace(/^./,c=>c.toUpperCase())}</p><h1 class="t" style="margin-top:2px">Hola, ${esc(first(ME()))}</h1></div>
     ${meBtn()}</div>
    ${debtBlock()}
    ${hero}
@@ -1041,8 +1057,8 @@ function debtBlock(){
 
 /* Turnos */
 function vTurnos(){
-  const mine=S.turnos.filter(isIn).sort((a,b)=>a.h-b.h);
-  const list=(S.seg==="libres"?S.turnos.filter(t=>!isIn(t)&&turnoFits(t)):mine).sort((a,b)=>a.h-b.h);
+  const mine=S.turnos.filter(t=>isIn(t)&&t.h>=0).sort((a,b)=>a.h-b.h);
+  const list=(S.seg==="libres"?S.turnos.filter(t=>!isIn(t)&&t.h>=0&&turnoFits(t)):mine).sort((a,b)=>a.h-b.h);
   const groups=[];list.forEach(t=>{let g=groups.find(x=>x.d===t.day);if(!g)groups.push(g={d:t.day,l:[]});g.l.push(t)});
   return `<div class="pad tight">
    <div class="between" style="align-items:center"><h1 class="t">Turnos</h1>${meBtn()}</div>
@@ -1094,18 +1110,20 @@ function vTurno(){
     act=`<section class="warn" id="cancelBox"><h2 class="s" style="font-size:16px">Buscando quien te reemplace</h2><p style="margin-top:6px">Publicamos tu lugar para gente de tu nivel con ese horario libre. Hasta que alguien lo tome seguís anotada. Si nadie lo toma, tenés que abonar en el club la mitad de tu parte.</p>
      <button class="btn danger full" style="margin-top:12px" data-a="replno" data-id="${t.id}">Dejar de buscar</button></section>`;
   }else{
-    const late=t.h<=24&&pay>0,charge=Math.round(pay*.5);
+    const late=t.h<=24&&pay>0,charge=Math.round(pay*.5),org=E(t).org&&t.ppl.length>1;
+    const allBtn=org?`<button class="btn danger solid full" data-a="cancelall" data-id="${t.id}">Cancelar el turno para todos${late?` y abonar ${ars(charge)}`:""}</button>`:"";
     const txt=late?`Faltan ${t.h} horas. Si cancelás ahora, tenés que abonar en el club <strong>${ars(charge)}</strong> (la mitad de tu parte) o conseguir quien te reemplace. La app no cobra nada.`:t.h<=24?`Faltan ${t.h} horas, pero tu parte es gratis, así que cancelar no tiene cargo.`:`Faltan ${t.h} horas. Podés cancelar gratis hasta 24 h antes del turno. Después, tenés que abonar en el club la mitad de tu parte o conseguir reemplazo.`;
     act=`<section class="warn" id="cancelBox"><h2 class="s" style="font-size:16px">Si no podés ir</h2><p style="margin-top:6px">${txt}</p>
      ${S.cancelAsk?(late?`<p style="margin-top:12px">Si no abonás en los próximos 7 días, perdés la prioridad para reservar en tus siguientes 10 turnos, en todos los clubes de Padel Balance.</p>
-       <div style="display:grid;gap:8px;margin-top:12px"><button class="btn line full" data-a="repl" data-id="${t.id}">Buscar quien me reemplace</button><button class="btn danger solid full" data-a="cancel" data-id="${t.id}">Cancelar y abonar ${ars(charge)} en el club</button><button class="btn ghost full" data-a="cancelno">Volver</button></div>`
+       <div style="display:grid;gap:8px;margin-top:12px"><button class="btn line full" data-a="repl" data-id="${t.id}">Buscar quien me reemplace</button><button class="btn danger solid full" data-a="cancel" data-id="${t.id}">Cancelar${org?" solo mi lugar":""} y abonar ${ars(charge)} en el club</button>${allBtn}<button class="btn ghost full" data-a="cancelno">Volver</button></div>`
+       :org?`<p style="margin-top:12px;font-weight:600">Organizaste este turno. ¿Lo cancelás para todos o solo dejás tu lugar? En los dos casos avisamos al resto.</p><div style="display:grid;gap:8px;margin-top:10px">${allBtn}<button class="btn danger full" data-a="cancel" data-id="${t.id}">Cancelar solo mi lugar</button><button class="btn ghost full" data-a="cancelno">Volver</button></div>`
        :`<p style="margin-top:12px;font-weight:600">¿Cancelás tu lugar? Avisamos al resto para cubrirlo.</p><div class="row" style="gap:8px;margin-top:10px"><button class="btn danger solid grow" data-a="cancel" data-id="${t.id}">Cancelar sin cargo</button><button class="btn ghost" data-a="cancelno">Volver</button></div>`)
-     :`<button class="btn danger full" style="margin-top:12px" data-a="cancelask">Cancelar mi lugar</button>`}</section>`;
+     :`<button class="btn danger full" style="margin-top:12px" data-a="cancelask">${org?"Cancelar el turno o mi lugar":"Cancelar mi lugar"}</button>`}</section>`;
   }
   return `<div class="pad tight">
    ${backBtn({inicio:"Inicio",turnos:"Turnos",semana:"Mi semana",avisos:"Avisos",nivel:"Nivel"}[S.back])}
    <div>
-    <p class="eyebrow">${t.day} de diciembre</p>
+    <p class="eyebrow">${t.wd} ${longDate(t.iso)}${relDay(t.iso)?` · ${relDay(t.iso)}`:""}</p>
     <h1 class="t" style="font-size:34px;letter-spacing:-.03em;margin-top:2px">${t.ini} a ${t.fin}</h1>
     <p style="margin-top:6px;font-size:16px">${CL[t.club].n}, cancha ${t.cancha}</p>
     ${catRange(t)?`<p class="small mut" style="margin-top:4px">${catRange(t)} en este partido</p>`:""}
@@ -1134,16 +1152,20 @@ function vTurno(){
 
 /* Organizar */
 function vOrganizar(){
-  const o=S.org,H=hostSlots();
-  if(!H.some(x=>x.key===o.key))o.key=H[0]?.key;
+  const o=S.org,H=hostSlots(),DD=HOST_ISO.filter(d=>H.some(x=>x.iso===d));
+  if(!DD.includes(o.dd))o.dd=DD[0];
+  const HD=H.filter(x=>x.iso===o.dd);
+  if(!HD.some(x=>x.key===o.key))o.key=HD[0]?.key;
   const s=H.find(x=>x.key===o.key),need=o.cap-1-o.inv.length;
   const names=["vos",...o.inv.map(p=>first(p.n))];
   const summary=need<0?`El turno es de ${o.cap} y ya invitaste a ${o.inv.length}. Sacá a ${-need} o pasá a 6.`:need===0?`Ya están ${andList(names)}. El turno queda completo.`:`Ya ${names.length>1?"están":"estás"} ${andList(names)}. Vamos a buscar ${need} persona${need>1?"s":""} de tu nivel con ese horario libre.`;
   return `<div class="pad tight">
    ${backBtn("Turnos")}
    <div><h1 class="t">Organizar un turno</h1><p class="mut" style="margin-top:6px">Canchas libres que coinciden con tu calendario.</p></div>
-   <section><h2 class="s" style="margin-bottom:8px">Cuándo y dónde</h2><div style="display:grid;gap:8px">
-    ${H.length?H.map(h=>`<button class="slotpick" aria-pressed="${o.key===h.key}" data-a="oslot" data-id="${h.key}"><b>${h.day}, ${h.ini} a ${h.fin}</b><span>${CL[h.club].n}, cancha ${h.cancha} · ${h.dem} demanda</span></button>`).join(""):`<p class="mut">Los clubes no tienen canchas publicadas en tus horarios libres.</p>`}
+   <section><h2 class="s" style="margin-bottom:8px">Cuándo y dónde</h2>
+    ${DD.length?`<div class="seg" role="group" aria-label="Día" style="margin-bottom:10px">${DD.map(d=>`<button aria-pressed="${o.dd===d}" data-a="oday" data-id="${d}">${relDay(d)?relDay(d).replace(/^./,c=>c.toUpperCase()):dayInfo(d).dd}</button>`).join("")}</div>`:""}
+    <div style="display:grid;gap:8px">
+    ${HD.length?HD.map(h=>`<button class="slotpick" aria-pressed="${o.key===h.key}" data-a="oslot" data-id="${h.key}"><b>${h.day}, ${h.ini} a ${h.fin}</b><span>${CL[h.club].n}, cancha ${h.cancha} · ${h.dem} demanda</span></button>`).join(""):`<p class="mut">Los clubes no tienen canchas publicadas en tus horarios libres.</p>`}
    </div></section>
    <section><h2 class="s" style="margin-bottom:8px">Cuántos juegan</h2>
     <div class="seg" role="group" aria-label="Cantidad de jugadores"><button aria-pressed="${o.cap===4}" data-a="ocap" data-id="4">4</button><button aria-pressed="${o.cap===6}" data-a="ocap" data-id="6">6</button></div>
@@ -1254,7 +1276,7 @@ function vSemana(){
   const d=weekData(),scale=Math.max(150,d.total),m=S.mood.slice(-5),lastM=m[m.length-1];
   const r=S.p.racha;
   return `<div class="pad">
-   <div><div class="between" style="align-items:flex-start"><div><h1 class="t">Tu semana</h1><p class="eyebrow" style="margin-top:4px">25 de noviembre al 1 de diciembre</p></div>${meBtn()}</div>${wtabSeg()}
+   <div><div class="between" style="align-items:flex-start"><div><h1 class="t">Tu semana</h1><p class="eyebrow" style="margin-top:4px">${longDate(addDays(TODAY,-6))} al ${longDate(TODAY)}</p></div>${meBtn()}</div>${wtabSeg()}
     <p style="margin-top:12px;font-size:18px;line-height:1.4">Jugaste <strong>${Math.min(d.matches,2)} de 2</strong> partidos${d.matches>2?` (y uno más)`:""} y seguiste <strong>${d.tipsDone} de ${d.tipsSug}</strong> consejos para moverte.</p></div>
    <section aria-label="Actividad por día">
     <div class="days">${DAYS.map((l,i)=>`<div><span class="dot ${d.w.match[i]?"on":""}" title="${d.w.match[i]?"Día con partido":"Sin partido"}"></span><span class="bar ${i===6?"today":""}"><i style="height:${Math.min(1,d.tips[i]/SUG[i])*100}%"></i></span><span style="color:var(--ink);font-weight:600">${d.tips[i]}/${SUG[i]}</span>${l}</div>`).join("")}</div>
@@ -1360,16 +1382,17 @@ function avisoHTML(a){
   else if(k==="paid"){h=`${CL[d.club].n} registró tu pago`;b=`Saldaste los ${ars(d.amt)} de la cancelación del ${d.turno}. Tu prioridad sigue igual.`}
   else if(k==="pen"){h="Perdiste la prioridad por 10 turnos";b=`No se abonaron los ${ars(d.amt)} de la cancelación del ${d.turno}. En tus próximos 10 turnos vas a ver los nuevos después del resto.`}
   else if(k==="repl"){h=`${first(a.who)} tomó tu lugar`;b=`Turno del ${a.dd} a las ${a.ini}. No tenés que abonar nada.`}
+  else if(k==="tcancel"){h=`${first(a.who)} canceló el turno`;b=`Turno del ${a.dd} a las ${a.ini} en ${CL[a.club].n}. No tenés que abonar nada.`}
   else if(k==="mood"){h=`¿Cómo te fue en ${CL[a.club||"tac"].n}?`;
     if(a.ans){const r=typeof a.ans==="object"?a.ans:{animo:a.ans};b=`Anotado: ${SURVEY.filter(q=>r[q.k]!=null&&q.dim).map(q=>`${q.dim.toLowerCase()} ${optTxt(q,r[q.k]).toLowerCase()}`).join(" · ")}. Lo ves en tu semana.`;extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
     else{b="Terminó tu turno. Contanos cómo saliste de la cancha.";extra=`<button class="btn line" style="margin-top:10px" data-a="svopen" data-av="${a.id}">Responder</button>`}}
-  else if(a.id==="join"){h="Martín se sumó a tu turno de mañana";b=`Miércoles 08:00, Club Tacurú. ${isIn(t1)?(free(t1)?`Faltan ${free(t1)} para completar.`:"El turno está completo."):"Ya no estás en este turno."}`;extra=`<button class="link" data-a="turno" data-id="1">Ver turno</button>`}
-  else if(a.id==="padr"){h="Club Tacurú busca padrino";b=`Jueves 3, 08:00. ${t2.ppl.filter(x=>!isMe(x)).length} principiantes necesitan a alguien De la casa para completar.`;extra=`<button class="link" data-a="turno" data-id="2">${isIn(t2)?"Ver turno":"Ver y apadrinar"}</button>`}
+  else if(a.id==="join"){h=`Martín se sumó a tu turno del ${t1.day.toLowerCase()}`;b=`${t1.day}, ${t1.ini}, Club Tacurú. ${isIn(t1)?(free(t1)?`Faltan ${free(t1)} para completar.`:"El turno está completo."):"Ya no estás en este turno."}`;extra=`<button class="link" data-a="turno" data-id="1">Ver turno</button>`}
+  else if(a.id==="padr"){h="Club Tacurú busca padrino";b=`${t2.day}, ${t2.ini}. ${t2.ppl.filter(x=>!isMe(x)).length} principiantes necesitan a alguien De la casa para completar.`;extra=`<button class="link" data-a="turno" data-id="2">${isIn(t2)?"Ver turno":"Ver y apadrinar"}</button>`}
   else if(a.id==="inv"){h="Lu te invitó a jugar";
-    if(isIn(t5)){b="Sábado 5, 10:00 en Pádel Costanera. Te sumaste.";extra=`<button class="link" data-a="turno" data-id="5">Ver turno</button>`}
+    if(isIn(t5)){b=`${t5.day}, ${t5.ini} en Pádel Costanera. Te sumaste.`;extra=`<button class="link" data-a="turno" data-id="5">Ver turno</button>`}
     else if(a.no){b="Le avisamos a Lu que esta vez no podés."}
-    else{b=`Sábado 5, 10:00 en Pádel Costanera. Turno de 4, ${faltanTxt(t5)}.`;extra=`<div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" style="min-height:44px" data-a="turno" data-id="5">Ver y sumarme</button><button class="btn ghost" style="min-height:44px" data-a="invno">No puedo</button></div>`}}
-  else if(a.id==="cancel"){h="Cancelás gratis hasta hoy a las 08:00";b="Después, si cancelás el turno del miércoles, abonás en el club la mitad de tu parte o conseguís quien te reemplace."}
+    else{b=`${t5.day}, ${t5.ini} en Pádel Costanera. Turno de 4, ${faltanTxt(t5)}.`;extra=`<div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" style="min-height:44px" data-a="turno" data-id="5">Ver y sumarme</button><button class="btn ghost" style="min-height:44px" data-a="invno">No puedo</button></div>`}}
+  else if(a.id==="cancel"){h="Cancelás gratis hasta 24 h antes";b=`Si cancelás el turno del ${t1?t1.day.toLowerCase():"miércoles"} con menos de 24 h, abonás en el club la mitad de tu parte o conseguís quien te reemplace.`}
   else if(a.id==="tips"){h="Hiciste 3 de 4 consejos";b="El lunes fue tu mejor día de la semana para moverte.";extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
   else if(a.id==="paleta"){h="Paleta prestada";b=S.paleta?`Te quedan ${palLeft("tac")} de ${PROMO("tac").palVeces} préstamos, hasta el ${palVence("tac")}.`:""}
   return `<div class="av-item ${a.un?"is-unread":""}" id="av-${a.id}"><span class="unread ${a.un?"on":""}"></span><div class="grow">
@@ -1428,13 +1451,14 @@ function join(t){
   t.ppl.push(e);S.opt={voucher:false,paleta:false};render();
   toast(`${t.padr?"Sos el padrino del turno":"Te sumaste"}. ${pay>0?"Tu parte: "+ars(pay):"Tu parte sale gratis"}. Lo agendamos en tu calendario.`);
 }
-function cancel(t){
+function cancel(t,all){
   const {pay}=calc(t),late=t.h<=24,charge=late?Math.round(pay*.5):0,e=E(t);
   if(e.useV&&!late)S.voucher[t.club]=true;
   if(e.paleta&&!late)S.paleta.left++;
   t.ppl=t.ppl.filter(x=>!isMe(x));
   // Un turno organizado en la app que queda sin nadie se borra.
-  const gone=!!t.owner&&!t.ppl.length;if(gone)freeTurno(t);
+  const gone=all||!!t.owner&&!t.ppl.length;if(gone)freeTurno(t);
+  if(all)t.ppl.forEach(x=>{const u=x.uid&&DB.users[x.uid];if(!u)return;if(x.useV)u.voucher[t.club]=true;if(x.paleta&&u.paleta)u.paleta.left++;u.av.unshift({id:"c"+Date.now()+x.uid,k:"tcancel",who:ME(),club:t.club,dd:t.dd,ini:t.ini,sec:"hoy",un:1,ago:"ahora"})});
   if(charge){
     const id="d"+Date.now();
     S.debts.push({id,uid:CURU,who:ME(),club:t.club,amt:charge,turno:`${t.dd} · ${t.ini}`,st:"pend"});
@@ -1442,7 +1466,7 @@ function cancel(t){
   }
   S.cancelAsk=false;
   go(gone?"turnos":S.view==="turno"?"turno":S.back);
-  toast(charge?`Cancelaste. Abonás ${ars(charge)} en ${CL[t.club].n} cuando puedas, dentro de 7 días.`:"Cancelaste sin cargo. Avisamos al resto para cubrir tu lugar.");
+  toast(all?`Cancelaste el turno y avisamos a todos.${charge?` Abonás ${ars(charge)} en ${CL[t.club].n} cuando puedas, dentro de 7 días.`:""}`:charge?`Cancelaste. Abonás ${ars(charge)} en ${CL[t.club].n} cuando puedas, dentro de 7 días.`:"Cancelaste sin cargo. Avisamos al resto para cubrir tu lugar.");
 }
 // Un turno organizado que queda vacío se borra y su hueco vuelve a estar publicado.
 function freeTurno(t){
@@ -1477,6 +1501,7 @@ document.addEventListener("click",e=>{
    case "cancelask":S.cancelAsk=true;render();break;
    case "cancelno":S.cancelAsk=false;render();break;
    case "cancel":cancel(T());break;
+   case "cancelall":cancel(T(),true);break;
    case "repl":startRepl(T());break;
    case "palreq":{const t=T(),e=E(t);if(e.paleta||palLeft(t.club)<1)break;e.paleta=1;S.paleta.left--;render();toast(`Listo: el club te deja una paleta para este turno. Te quedan ${palLeft(t.club)} de ${PROMO(t.club).palVeces} préstamos.`);break}
    case "palrel":{const t=T(),e=E(t);if(!e.paleta)break;e.paleta=0;S.paleta.left++;render();toast("Liberaste la paleta para este turno.");break}
@@ -1536,12 +1561,13 @@ document.addEventListener("click",e=>{
    case "organizar":S.org={key:null,cap:6,inv:[P("Pablo Ríos")]};go("organizar");break;
    case "again":S.org={key:null,cap:6,inv:S.p.group.map(n=>P(n))};go("organizar");break;
    case "oslot":S.org.key=id;render();break;
+   case "oday":S.org.dd=id;S.org.key=null;render();break;
    case "ocap":S.org.cap=+id;render();break;
    case "orm":S.org.inv.splice(+id,1);render();break;
    case "oinv":{const i=S.org.inv.findIndex(x=>x.n===id);i>=0?S.org.inv.splice(i,1):S.org.inv.push(P(id));render();break}
    case "publish":{
     const o=S.org,s=hostSlots().find(x=>x.key===o.key);if(!s||o.cap-1-o.inv.length<0)return;
-    const t={id:Date.now(),club:s.club,day:s.day,dd:s.dd,ini:s.ini,fin:s.fin,h:s.h,dem:s.dem,cancha:s.cancha,cap:o.cap,owner:CURU,ppl:[{uid:CURU,org:1},...o.inv.map(p=>({...p}))]};
+    const t={id:Date.now(),club:s.club,iso:s.iso,day:s.day,dd:s.dd,ini:s.ini,fin:s.fin,h:s.h,dem:s.dem,cancha:s.cancha,cap:o.cap,owner:CURU,ppl:[{uid:CURU,org:1},...o.inv.map(p=>({...p}))]};
     const g=S.grid.find(x=>x.key===s.key);if(g){g.st="cq";g.tid=t.id}
     S.turnos.push(t);const n=free(t);S.seg="mios";S.back="turnos";go("turno",{turnoId:t.id});
     toast(n?`Publicado. Buscamos ${n} persona${n>1?"s":""} de tu nivel con ese horario libre.`:"Turno creado y agendado.");break}
@@ -1559,7 +1585,7 @@ document.addEventListener("click",e=>{
    case "svprev":S.svStep=Math.max(0,S.svStep-1);render(true);break;
    case "svclose":go("avisos");break;
    case "svsend":{const av=S.av.find(x=>x.id===el.dataset.av),d=(S.survey||{})[av.id];if(!d||!SURVEY.every(q=>d[q.k]!=null))break;
-    av.ans={...d};av.un=0;S.mood.push([EMO_SCORE[d.emo-1],"1 dic"]);S.wb.push({f:"1 dic",...d});delete S.survey[av.id];S.svStep=SURVEY.length;render(true);break}
+    av.ans={...d};av.un=0;S.mood.push([EMO_SCORE[d.emo-1],shortDate(TODAY)]);S.wb.push({f:shortDate(TODAY),...d});delete S.survey[av.id];S.svStep=SURVEY.length;render(true);break}
    case "invno":{const v=S.av.find(x=>x.id==="inv");v.no=1;v.un=0;render();break}
    case "readall":S.av.forEach(x=>x.un=0);render();break;
   }
@@ -1585,7 +1611,7 @@ document.addEventListener("submit",e=>{
     if(!(baja>=1000)||!(alta>=1000))return err("Los dos precios tienen que ser de al menos $1.000.");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||from<TODAY)return err("Elegí una fecha desde hoy en adelante.");
     if(baja===CL[CV].baja&&alta===CL[CV].alta&&from===TODAY)return err("Los precios son iguales a los vigentes.");
-    S.prices.push({id:"p"+Date.now(),club:CV,at:"1 dic 2026 · 18:00",from,who,baja,alta});
+    S.prices.push({id:"p"+Date.now(),club:CV,at:nowStamp(),from,who,baja,alta});
     if(from===TODAY){CL[CV].baja=baja;CL[CV].alta=alta}
     render();toast(from===TODAY?`Precio actualizado. En la app, un turno de 4 en baja demanda queda en ${ars(baja/4)} por persona.`:`Cambio programado para el ${longDate(from)}. Hasta entonces sigue el precio actual.`);return;
   }
@@ -1708,8 +1734,9 @@ const snap=()=>JSON.stringify(DB);
 function applyRemote(r){
   const seed=seedDB();
   const users={};for(const k of Object.keys(seed.users))users[k]={...seed.users[k],...((r.users||{})[k]||{})};
-  DB={shared:r.shared||seed.shared,users};
-  CL=DB.shared.cl;VER=r.version;SAVED=snap();
+  const ok=r.shared&&r.shared.v===2;
+  DB=ok?{shared:r.shared,users}:seed;
+  CL=DB.shared.cl;VER=r.version;SAVED=ok?snap():"";
 }
 // Guarda en segundo plano lo que cambió. Si otra persona guardó antes, trae lo último y avisa.
 function queueSave(){
