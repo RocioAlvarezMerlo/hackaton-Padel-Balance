@@ -740,7 +740,7 @@ function renderClub(){
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===MODE));
   const el=$("#clubp");el.hidden=MODE!=="club";if(MODE!=="club")return;
   const pend=ofClub(S.debts).filter(d=>d.st==="pend").length;
-  el.innerHTML=`<div class="between" style="align-items:center;flex-wrap:wrap"><div><p class="eyebrow">Mostrador · martes 1 de diciembre</p><h1>${CL[CV].n}</h1></div><div class="row" style="gap:12px"><span class="small mut">3 canchas · adherido a Padel Balance</span>${meBtn()}</div></div>
+  el.innerHTML=`<div class="between" style="align-items:flex-start;gap:12px"><div><p class="eyebrow">Mostrador · martes 1 de diciembre</p><h1>${CL[CV].n}</h1><p class="small mut" style="margin-top:4px">3 canchas · adherido a Padel Balance</p></div><div style="flex:none">${meBtn()}</div></div>
    ${S.menu?`<div class="clubmenu" role="dialog" aria-label="Tu cuenta">${menuHTML()}</div>`:""}
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas</button>
