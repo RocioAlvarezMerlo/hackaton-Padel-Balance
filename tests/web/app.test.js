@@ -157,3 +157,20 @@ test("reloj real: encabezado con la fecha de hoy y horas que faltan contadas des
   assert.match(a.text("#cancelBox"), new RegExp(`Faltan ${h} horas`));
   assert.deepEqual(a.errors, []);
 });
+
+test("avisos: turno nuevo en tus horarios, alguien se suma y alguien se baja de tu turno", async () => {
+  const a = await open();
+  a.click('[data-a="acc"][data-id="nuevo"]');
+  a.click('[data-a="tab"][data-id="turnos"]'); a.click('[data-a="organizar"]');
+  a.click('[data-a="publish"]');
+  a.as("habitual"); a.click('[data-a="tab"][data-id="avisos"]');
+  assert.match(a.text(), /Hay un turno en tus horarios libres/);
+  const ver = [...a.d.querySelectorAll('#scroll [data-a="turno"]')].find(b => /Hay un turno en tus horarios/.test(b.closest(".av-item")?.textContent || ""));
+  ver.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true }));
+  a.click('[data-a="join"]');
+  a.click('[data-a="cancelask"]'); a.click('[data-a="cancel"]');
+  a.as("nuevo"); a.click('[data-a="tab"][data-id="avisos"]');
+  assert.match(a.text(), /Mica se sumó a tu turno/);
+  assert.match(a.text(), /Mica se bajó de tu turno/);
+  assert.deepEqual(a.errors, []);
+});

@@ -4,17 +4,21 @@ Documentos en Firestore:
   meta/estado          versión actual del estado (control de concurrencia)
   clubes/tacuru        canchas, turnos, turnos fijos, precios y deudas del club
   usuarios/{id}        lo de cada jugador: partidos por club, avisos, ánimo, resultados
+  push/{id}            suscripciones a avisos en el celular (ver app/push.py)
 Cada documento guarda su contenido como JSON en el campo "data", porque Firestore
 no admite listas dentro de listas y la app las usa (por ejemplo, el historial de ánimo).
 """
 import json
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+
+from app import push
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 MAX_BYTES = 900_000  # cada documento de Firestore admite hasta 1 MiB
@@ -30,6 +34,7 @@ class MemoryStore:
 
     def __init__(self):
         self.version, self.shared, self.users = 0, None, {}
+        self.push = {}
 
     def read(self):
         return self.version, self.shared, dict(self.users)
@@ -41,6 +46,15 @@ class MemoryStore:
         self.users.update(users)
         self.version += 1
         return self.version
+
+    def add_sub(self, uid, sub):
+        self.push[push.sub_id(sub["endpoint"])] = (uid, sub)
+
+    def subs(self):
+        return [(k, uid, sub) for k, (uid, sub) in self.push.items()]
+
+    def del_sub(self, sid):
+        self.push.pop(sid, None)
 
 
 class FirestoreStore:
@@ -84,6 +98,15 @@ class FirestoreStore:
 
         return run(tx)
 
+    def add_sub(self, uid, sub):
+        self.db.collection("push").document(push.sub_id(sub["endpoint"])).set({"uid": uid, "data": json.dumps(sub)})
+
+    def subs(self):
+        return [(d.id, d.get("uid"), json.loads(d.get("data"))) for d in self.db.collection("push").stream()]
+
+    def del_sub(self, sid):
+        self.db.collection("push").document(sid).delete()
+
 
 def validate(shared, users):
     """Reglas de integridad que no dependen de quién escribe."""
@@ -108,13 +131,30 @@ def validate(shared, users):
         busy.add(slot)
 
 
-def create_app(store):
+def scheduler_verifier(audience, email):
+    """Verifica el token OIDC que manda Cloud Scheduler. Sin configuración, nadie pasa."""
+    if not audience or not email:
+        return None
+    from google.auth.transport import requests as greq
+    from google.oauth2 import id_token
+
+    def verify(token):
+        try:
+            info = id_token.verify_oauth2_token(token, greq.Request(), audience=audience)
+        except Exception:  # noqa: BLE001
+            return False
+        return info.get("email") == email and info.get("email_verified") is True
+
+    return verify
+
+
+def create_app(store, sender=None, verify=None):
     app = FastAPI(title="Padel Balance")
     # La versión de presentación vive en GitHub Pages y usa esta misma API.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["https://rocioalvarezmerlo.github.io"],
-        allow_methods=["GET", "PUT"],
+        allow_methods=["GET", "PUT", "POST"],
         allow_headers=["Content-Type"],
     )
 
@@ -132,12 +172,43 @@ def create_app(store):
         if not isinstance(base, int):
             raise HTTPException(422, "Falta la versión.")
         validate(shared, users)
+        _, _, old_users = store.read()
         try:
             version = store.write(base, shared, users)
         except Conflict:
             v, s, u = store.read()
             return JSONResponse({"version": v, "changed": True, "shared": s, "users": u}, status_code=409)
+        push.deliver(store, sender, push.new_pushes(old_users, users))
         return {"version": version}
+
+    @app.get("/api/push/key")
+    def push_key():
+        if not sender:
+            raise HTTPException(503, "Los avisos al celular no están configurados.")
+        return {"key": sender.public_key}
+
+    @app.post("/api/push/subscribe")
+    async def push_subscribe(request: Request):
+        if not sender:
+            raise HTTPException(503, "Los avisos al celular no están configurados.")
+        body = await request.json()
+        uid, sub = body.get("uid"), body.get("sub")
+        if uid not in USER_IDS or not push.valid_sub(sub):
+            raise HTTPException(422, "Suscripción inválida.")
+        store.add_sub(uid, {"endpoint": sub["endpoint"], "keys": {k: sub["keys"][k] for k in ("p256dh", "auth")}})
+        return {"ok": True}
+
+    # Cloud Scheduler la llama en horario laboral con un token OIDC de su cuenta de servicio.
+    @app.post("/api/push/remind")
+    def push_remind(request: Request):
+        if not sender or not verify:
+            raise HTTPException(503, "Los recordatorios no están configurados.")
+        auth = request.headers.get("authorization", "")
+        if not auth.startswith("Bearer ") or not verify(auth[7:]):
+            raise HTTPException(403, "No autorizado.")
+        t, b = push.TIPS[int(time.time() // 7200) % len(push.TIPS)]  # cambia de consejo en cada llamada de 2 h
+        sent = push.deliver(store, sender, [(uid, t, b) for uid in USER_IDS])
+        return {"sent": sent}
 
     # Cloud Run reserva /healthz, por eso el chequeo va en /api/health.
     @app.get("/api/health")
@@ -155,4 +226,6 @@ def create_app(store):
 
 
 store = MemoryStore() if os.environ.get("STORE") == "memory" else FirestoreStore(os.environ.get("GOOGLE_CLOUD_PROJECT", "padel-balance"))
-app = create_app(store)
+# La clave privada VAPID llega de Secret Manager como variable de entorno; nunca se loguea.
+sender = push.Sender(os.environ["VAPID_PEM"]) if os.environ.get("VAPID_PEM") else None
+app = create_app(store, sender, scheduler_verifier(os.environ.get("REMIND_AUDIENCE"), os.environ.get("SCHEDULER_SA")))

@@ -24,7 +24,9 @@ steps:
       - --image=${_IMAGE}:${SHORT_SHA}
       - --region=${_REGION}
       - --service-account=padel-balance-run@${PROJECT_ID}.iam.gserviceaccount.com
-      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID},REMIND_AUDIENCE=${_REMIND_AUDIENCE},SCHEDULER_SA=padel-balance-scheduler@${PROJECT_ID}.iam.gserviceaccount.com
+      # Clave privada de los avisos al celular. La carga una persona en Secret Manager; acá solo se referencia.
+      - --set-secrets=VAPID_PEM=padel-balance-vapid:latest
       - --allow-unauthenticated
       - --min-instances=0
       - --max-instances=3
@@ -33,5 +35,6 @@ substitutions:
   _REGION: southamerica-east1
   _SERVICE: padel-balance
   _IMAGE: southamerica-east1-docker.pkg.dev/${PROJECT_ID}/padel-balance/app
+  _REMIND_AUDIENCE: https://padel-balance-3kcu3qpm7a-rj.a.run.app/api/push/remind
 options:
   logging: CLOUD_LOGGING_ONLY

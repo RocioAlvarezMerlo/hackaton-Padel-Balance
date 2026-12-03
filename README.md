@@ -45,6 +45,15 @@ El avatar de arriba a la derecha abre el menú de la cuenta:
 
 El botón Atrás del celular vuelve a la pantalla anterior y cierra menús y ventanas, en lugar de salir de la app. Los avisos de turnos que ya no existen no se muestran.
 
+**Avisos en el celular.** En el menú de la cuenta, **Activar avisos en el celular** los manda aunque la app esté cerrada (en iPhone, con la app instalada en la pantalla de inicio). Llegan cuando:
+
+- alguien organiza un turno que entra en tus horarios libres;
+- alguien se suma o se baja de un turno que organizaste;
+- quien organizó un turno en el que estás lo cancela;
+- en días hábiles, a las 10, 12, 14 y 16 h, con un consejo para moverte.
+
+Cada celular recibe los avisos de la última cuenta que usó.
+
 Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso para responder la encuesta de bienestar.
 
 Para instalarla en el celular está el botón **Instalar la app en el celular**, en la pantalla inicial y en el menú de la cuenta. En Chrome o Edge para Android la instala con un toque; en iPhone muestra los pasos de Safari (Compartir > Agregar a inicio). Si ya está instalada, avisa que se abre desde el ícono.
@@ -55,8 +64,8 @@ Antes de grabar o presentar, conviene entrar como club y tocar **Restaurar datos
 
 - **Inicio de sesión:** no hay contraseñas. Se elige la cuenta en la pantalla inicial.
 - **Datos de ejemplo:** clubes, precios, personas e historial de cada cuenta. A partir de ahí, todo lo que se hace queda guardado.
-- **Calendario y avisos:** la conexión con el calendario, las notificaciones push y el reemplazo de un lugar están simulados.
-- **La fecha:** la demo transcurre el martes 1 de diciembre de 2026 a las 18 h.
+- **Calendario y reemplazos:** la conexión con el calendario y que alguien tome tu lugar están simulados.
+- **La fecha:** la app usa la fecha y la hora reales. Los turnos de ejemplo se corren cada día a los próximos días, así la demo nunca queda vacía.
 
 ## Arquitectura
 
@@ -66,6 +75,7 @@ celular / computadora ──> Cloud Run (Python, FastAPI) ──> Firestore
 ```
 
 - **Web** (`web/index.html`): HTML, CSS y JavaScript, sin frameworks. Calcula en pantalla precios, beneficios y niveles, y guarda cada cambio en la API. Cada 4 segundos trae lo que cambió en otro dispositivo.
+- **Avisos** (`app/push.py`, `web/sw.js`): cuando a un jugador le aparece un aviso nuevo, la API se lo manda al celular por Web Push. La clave privada está en Secret Manager (`padel-balance-vapid`). Los recordatorios los dispara Cloud Scheduler con un token de su cuenta de servicio, que la API verifica.
 - **API** (`app/main.py`): `GET /api/state` devuelve los datos y `PUT /api/state` los guarda. Cada guardado es una transacción con número de versión: si dos personas guardan a la vez, la segunda recibe lo último en lugar de pisar al primero. Rechaza turnos con más jugadores que lugares, un jugador repetido o dos turnos en la misma cancha y horario.
 - **Firestore** (São Paulo): un documento por usuario, uno con los datos del club y uno de control de versión. Tiene protección contra borrado, copia diaria guardada 14 días y recuperación a cualquier momento de los últimos 7 días.
 - **Despliegue:** cada push a `main` dispara Cloud Build, que corre las pruebas, arma la imagen y la despliega en Cloud Run. Cloud Run usa una cuenta de servicio con acceso solo a Firestore, sin claves en el código.

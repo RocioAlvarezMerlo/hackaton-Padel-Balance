@@ -1372,7 +1372,14 @@ function nivelPadel(){
 /* Avisos */
 // Avisos de un turno que ya no existe (el club lo cerró o se borró) no se muestran: sin esto la lista entera dejaba de abrir.
 const AV_TURNO={join:1,padr:2,inv:5};
-const avVisible=a=>!(a.id in AV_TURNO)||S.turnos.some(t=>t.id===AV_TURNO[a.id]);
+const avVisible=a=>(!(a.id in AV_TURNO)||S.turnos.some(t=>t.id===AV_TURNO[a.id]))&&(!a.tid||S.turnos.some(t=>t.id===a.tid));
+// Deja un aviso en la campana de otro jugador. Con "push", el servidor también se lo manda al celular.
+function notify(uid,k,t,title,body){
+  const u=DB.users[uid];if(!u||uid===CURU)return;
+  u.av.unshift({id:k+Date.now()+uid,k,tid:k==="tcancel"?undefined:t.id,who:ME(),club:t.club,dd:t.dd,ini:t.ini,sec:"hoy",un:1,ago:"ahora",push:{t:title,b:body}});
+}
+const whenTxt=t=>`${t.day}, ${t.ini} en ${CL[t.club].n}`;
+const fitsUser=(uid,t)=>{const h=DB.users[uid].horarios;return !h||!h.days||(h.days[t.wd]||[]).includes(t.ini)};
 function avisoHTML(a){
   if(!avVisible(a))return "";
   const t1=S.turnos.find(t=>t.id===1),t5=S.turnos.find(t=>t.id===5),t2=S.turnos.find(t=>t.id===2);
@@ -1383,6 +1390,7 @@ function avisoHTML(a){
   else if(k==="pen"){h="Perdiste la prioridad por 10 turnos";b=`No se abonaron los ${ars(d.amt)} de la cancelación del ${d.turno}. En tus próximos 10 turnos vas a ver los nuevos después del resto.`}
   else if(k==="repl"){h=`${first(a.who)} tomó tu lugar`;b=`Turno del ${a.dd} a las ${a.ini}. No tenés que abonar nada.`}
   else if(k==="tcancel"){h=`${first(a.who)} canceló el turno`;b=`Turno del ${a.dd} a las ${a.ini} en ${CL[a.club].n}. No tenés que abonar nada.`}
+  else if(a.push){h=a.push.t;b=a.push.b;if(a.tid)extra=`<button class="link" data-a="turno" data-id="${a.tid}">Ver turno</button>`}
   else if(k==="mood"){h=`¿Cómo te fue en ${CL[a.club||"tac"].n}?`;
     if(a.ans){const r=typeof a.ans==="object"?a.ans:{animo:a.ans};b=`Anotado: ${SURVEY.filter(q=>r[q.k]!=null&&q.dim).map(q=>`${q.dim.toLowerCase()} ${optTxt(q,r[q.k]).toLowerCase()}`).join(" · ")}. Lo ves en tu semana.`;extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
     else{b="Terminó tu turno. Contanos cómo saliste de la cancha.";extra=`<button class="btn line" style="margin-top:10px" data-a="svopen" data-av="${a.id}">Responder</button>`}}
@@ -1448,7 +1456,9 @@ function join(t){
   const {pay}=calc(t),e={uid:CURU};
   if(S.opt.voucher&&lvIn(t.club)==="habitual"&&S.voucher[t.club]){e.useV=1;S.voucher[t.club]=false}
   if(S.paleta&&S.opt.paleta&&PROMO(t.club).paleta&&palLeft(t.club)>0){e.paleta=1;S.paleta.left--}
-  t.ppl.push(e);S.opt={voucher:false,paleta:false};render();
+  t.ppl.push(e);S.opt={voucher:false,paleta:false};
+  if(t.owner){const n=free(t);notify(t.owner,"tjoin",t,`${first(ME())} se sumó a tu turno`,`${whenTxt(t)}. ${n>0?(n===1?"Falta 1.":`Faltan ${n}.`):"El turno está completo."}`)}
+  render();
   toast(`${t.padr?"Sos el padrino del turno":"Te sumaste"}. ${pay>0?"Tu parte: "+ars(pay):"Tu parte sale gratis"}. Lo agendamos en tu calendario.`);
 }
 function cancel(t,all){
@@ -1456,9 +1466,10 @@ function cancel(t,all){
   if(e.useV&&!late)S.voucher[t.club]=true;
   if(e.paleta&&!late)S.paleta.left++;
   t.ppl=t.ppl.filter(x=>!isMe(x));
+  if(!all&&t.owner&&t.ppl.length){const n=free(t);notify(t.owner,"tleave",t,`${first(ME())} se bajó de tu turno`,`${whenTxt(t)}. ${n===1?"Falta 1.":`Faltan ${n}.`}`)}
   // Un turno organizado en la app que queda sin nadie se borra.
   const gone=all||!!t.owner&&!t.ppl.length;if(gone)freeTurno(t);
-  if(all)t.ppl.forEach(x=>{const u=x.uid&&DB.users[x.uid];if(!u)return;if(x.useV)u.voucher[t.club]=true;if(x.paleta&&u.paleta)u.paleta.left++;u.av.unshift({id:"c"+Date.now()+x.uid,k:"tcancel",who:ME(),club:t.club,dd:t.dd,ini:t.ini,sec:"hoy",un:1,ago:"ahora"})});
+  if(all)t.ppl.forEach(x=>{const u=x.uid&&DB.users[x.uid];if(!u)return;if(x.useV)u.voucher[t.club]=true;if(x.paleta&&u.paleta)u.paleta.left++;u.av.unshift({id:"c"+Date.now()+x.uid,k:"tcancel",who:ME(),club:t.club,dd:t.dd,ini:t.ini,sec:"hoy",un:1,ago:"ahora",push:{t:`${first(ME())} canceló el turno`,b:`${whenTxt(t)}. No tenés que abonar nada.`}})});
   if(charge){
     const id="d"+Date.now();
     S.debts.push({id,uid:CURU,who:ME(),club:t.club,amt:charge,turno:`${t.dd} · ${t.ini}`,st:"pend"});
@@ -1545,6 +1556,7 @@ document.addEventListener("click",e=>{
    case "dpen":{const d=S.debts.find(x=>x.id===id);d.st="pen";if(d.uid){DB.users[d.uid].penal=10;DB.users[d.uid].av.unshift({id:"n"+id,k:"pen",ref:id,sec:"hoy",un:1,ago:"ahora"})}render();toast(`Prioridad suspendida para ${first(d.who)} en sus próximos 10 turnos, en todos los clubes.`);break}
    case "join":join(T());break;
    case "seg":S.seg=id;render();break;
+   case "pushon":PUSH_BUSY=true;$("#accmenu").innerHTML=menuHTML();pushSync(true).then(()=>{if(PUSH_ON)toast("Listo: te avisamos en el celular aunque la app esté cerrada.")}).catch(()=>toast("No se pudieron activar los avisos. Probá de nuevo.")).finally(()=>{PUSH_BUSY=false;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML()});break;
    case "install":if(INSTALL){const ev=INSTALL;INSTALL=null;ev.prompt();ev.userChoice.catch(()=>{}).finally(()=>render())}else{S.instHelp=!S.instHelp;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML();else render()}break;
    case "psub":S.psub=id;render();break;
    case "ntab":S.nivelTab=id;render();break;
@@ -1569,7 +1581,8 @@ document.addEventListener("click",e=>{
     const o=S.org,s=hostSlots().find(x=>x.key===o.key);if(!s||o.cap-1-o.inv.length<0)return;
     const t={id:Date.now(),club:s.club,iso:s.iso,day:s.day,dd:s.dd,ini:s.ini,fin:s.fin,h:s.h,dem:s.dem,cancha:s.cancha,cap:o.cap,owner:CURU,ppl:[{uid:CURU,org:1},...o.inv.map(p=>({...p}))]};
     const g=S.grid.find(x=>x.key===s.key);if(g){g.st="cq";g.tid=t.id}
-    S.turnos.push(t);const n=free(t);S.seg="mios";S.back="turnos";go("turno",{turnoId:t.id});
+    S.turnos.push(stamp(t));const n=free(t);
+    Object.keys(DB.users).filter(uid=>!t.ppl.some(p=>p.uid===uid)&&fitsUser(uid,t)).forEach(uid=>notify(uid,"tnew",t,"Hay un turno en tus horarios libres",`${whenTxt(t)}. ${n===1?"Falta 1.":`Faltan ${n}.`} Organiza ${first(ME())}.`));S.seg="mios";S.back="turnos";go("turno",{turnoId:t.id});
     toast(n?`Publicado. Buscamos ${n} persona${n>1?"s":""} de tu nivel con ese horario libre.`:"Turno creado y agendado.");break}
    case "pedido":S.pedido=true;render();toast("Le contamos al club que querés jugar ahí.");break;
    case "results":RS=S.last.map(m=>({...m,us:String(m.us),th:String(m.th)}));drawResults();break;
@@ -1676,7 +1689,7 @@ function menuHTML(){
   const a=CUR();
   return `<div class="between" style="align-items:flex-start;gap:8px"><h2 class="s" id="sheetTitle" style="font-size:20px;line-height:28px">${esc(a.name)}</h2><div class="row" style="gap:4px;align-items:center;margin:-8px -6px 0 0;flex:none"><div class="themes" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button class="ticon" aria-pressed="${THEME===k}" aria-label="Tema ${l.toLowerCase()}" title="${l}" data-a="theme" data-id="${k}">${svg(THEME_IC[k],18)}</button>`).join("")}</div><button class="xbtn" aria-label="Cerrar" data-a="menuclose">${svg('<path d="M6 6l12 12M18 6L6 18"/>',22)}</button></div></div>
    <p class="small mut" style="margin-top:-8px">${a.sub}</p>
-   ${MODE==="club"?"":`<button class="btn line full" data-a="config">Configuración: horarios libres</button>${installHTML()}`}
+   ${MODE==="club"?"":`<button class="btn line full" data-a="config">Configuración: horarios libres</button>${pushHTML()}${installHTML()}`}
    ${MODE==="club"?(S.resetAsk?`<p class="small">Se borra todo lo que se hizo en la demo, para todas las cuentas, y vuelven los datos de ejemplo.</p><button class="btn danger solid full" data-a="resetok">Restaurar</button><button class="btn ghost full" data-a="resetno">Cancelar</button>`:`<button class="btn line full" data-a="resetask">Restaurar datos de ejemplo</button>`):""}
    ${S.accOpen?`<div>${accList(a.id)}</div>`:""}
    <div class="accrow"><button class="btn line accto" data-a="accopen" aria-expanded="${!!S.accOpen}">Cambiar cuenta<span aria-hidden="true">${S.accOpen?"▾":"▴"}</span></button><button class="btn danger" data-a="logout">Cerrar sesión</button></div>`;
@@ -1695,8 +1708,31 @@ function switchAcc(id){
   try{localStorage.setItem("pb-acc",id)}catch(e){}
   const ac=accOf(id);if(ac&&ac.club){MODE="club";CV=ac.club;S.menu=false;render(true);return}
   MODE="jugador";CURU=id;S.opt={voucher:false,paleta:false};go("inicio");
+  PUSH_ON=false;pushSync(false).catch(()=>{});
 }
 const LOGO=sz=>`<svg class="logo" width="${sz}" height="${sz}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="#8DA38B"/><path class="lb" d="M44 72 C70 92 70 108 44 128 M156 72 C130 92 130 108 156 128" stroke-width="5"/><polyline class="lb" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="20"/><polyline class="ll" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="10"/></svg>`;
+/* Avisos en el celular (Web Push). La suscripción queda a nombre de la cuenta que está usando el celular. */
+const PUSH_OK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+let PUSH_ON=false,PUSH_BUSY=false;
+const b64u=k=>{const b=atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSync(ask){
+  if(!ONLINE||!PUSH_OK()||MODE==="club"||!SIGNED)return;
+  if(!ask&&Notification.permission!=="granted")return;
+  const reg=await navigator.serviceWorker.register("sw.js");
+  if(ask&&await Notification.requestPermission()!=="granted")return;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const r=await fetch(API+"api/push/key");if(!r.ok)throw new Error("sin clave");sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u((await r.json()).key)})}
+  const r=await fetch(API+"api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:CURU,sub:sub.toJSON()})});
+  if(!r.ok)throw new Error("no se guardó");
+  PUSH_ON=true;
+}
+function pushHTML(){
+  if(!ONLINE||!PUSH_OK())return "";
+  if(IOS&&!STANDALONE())return `<p class="small mut">Para recibir avisos en el iPhone, primero instalá la app en la pantalla de inicio.</p>`;
+  if(Notification.permission==="denied")return `<p class="small mut">Los avisos están bloqueados para este sitio. Habilitalos en la configuración del navegador.</p>`;
+  if(PUSH_ON)return `<p class="small mut">${svg('<path d="M20 6 9 17l-5-5"/>',16)} Avisos en el celular activados para ${esc(first(ME()))}.</p>`;
+  return `<button class="btn line full" data-a="pushon" ${PUSH_BUSY?"disabled":""}>Activar avisos en el celular</button>`;
+}
 /* Instalar la app: botón visible en vez de depender del aviso del navegador, que pasa inadvertido. */
 let INSTALL=null;
 // Si ya está instalada, en el navegador se avisa en vez de ofrecer instalarla de nuevo.
@@ -1783,7 +1819,7 @@ async function boot(){
     if(j&&typeof j.version==="number"){ONLINE=true;if(j.shared)applyRemote(j);else VER=j.version}
   }catch(e){}
   render(true);try{history.replaceState(navState(),"")}catch(e){}
-  if(ONLINE)setInterval(poll,4000);
+  if(ONLINE){setInterval(poll,4000);pushSync(false).catch(()=>{})}
 }
 boot();
 }
