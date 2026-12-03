@@ -56,6 +56,22 @@ test("el tema queda guardado en cada perfil: los que no se tocaron siguen igual"
   assert.deepEqual(a.errors, []);
 });
 
+test("encuesta al terminar el turno: por la hora y cuando el club lo cierra, una sola vez", async () => {
+  const a = await open();
+  const moods = () => (a.text().match(/¿Cómo te fue en Club Tacurú\?/g) || []).length;
+  a.click('[data-a="acc"][data-id="nuevo"]'); a.click('[data-a="tab"][data-id="avisos"]');
+  const before = moods();
+  const now = Date.now(); a.w.Date.now = () => now + 2 * 864e5; // pasa la hora del turno 1 (mañana 8 a 10)
+  a.click('[data-a="tab"][data-id="avisos"]');
+  assert.equal(moods(), before + 1);
+  a.as("club"); // el club lo cierra después: no se repite la encuesta
+  const close = a.q('[data-a="closeturno"][data-id="1"]');
+  if (close) close.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true }));
+  a.as("nuevo"); a.click('[data-a="tab"][data-id="avisos"]');
+  assert.equal(moods(), before + 1);
+  assert.deepEqual(a.errors, []);
+});
+
 test("/club entra directo al mostrador", async () => {
   const a = await open("https://x.test/club");
   assert.ok(a.q("#clubp h1"));

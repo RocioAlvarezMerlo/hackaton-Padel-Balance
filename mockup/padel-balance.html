@@ -694,9 +694,17 @@ window.addEventListener("popstate",e=>{
   const st=e.state;if(!st)return;
   fromPop=true;S.ctab=st.c;S.turnoId=st.t;if(st.v!==S.view)go(st.v);else render(true);fromPop=false;
 });
+// Cuando el turno termina (pasó la hora o el club lo cerró), cada jugador de la app recibe la encuesta, una sola vez.
+function askMood(t){
+  if(t.sv)return [];t.sv=1;
+  const us=t.ppl.filter(x=>x.uid);
+  us.forEach(x=>DB.users[x.uid].av.unshift({id:"m"+Date.now()+x.uid,k:"mood",club:t.club,sec:"hoy",un:1,ago:"ahora",push:{t:`¿Cómo te fue en ${CL[t.club].n}?`,b:"Terminó tu turno. Contanos cómo saliste de la cancha."}}));
+  return us;
+}
 function render(top){
   const y=sc.scrollTop;
   roll();S.turnos.forEach(stamp);S.grid.forEach(stamp);
+  S.turnos.filter(t=>!t.sv&&t.fin&&new Date(`${t.iso}T${t.fin}:00`)<=Date.now()).forEach(askMood);
   if(!SIGNED){sc.innerHTML=vOut();$("#nav").hidden=true;$("#fab").hidden=true;renderClub();return}
   sc.innerHTML=({encuesta:vEncuesta,config:vConfig,inicio:vInicio,turnos:vTurnos,semana:vSemana,avisos:vAvisos,nivel:vNivel,turno:vTurno,organizar:vOrganizar})[S.view]();
   $("#nav").hidden=["turno","organizar","config","encuesta"].includes(S.view);
@@ -1358,7 +1366,8 @@ function nivelPadel(){
 /* Avisos */
 // Avisos de un turno que ya no existe (el club lo cerró o se borró) no se muestran: sin esto la lista entera dejaba de abrir.
 const AV_TURNO={join:1,padr:2,inv:5};
-const avVisible=a=>(!(a.id in AV_TURNO)||S.turnos.some(t=>t.id===AV_TURNO[a.id]))&&(!a.tid||S.turnos.some(t=>t.id===a.tid));
+// La encuesta ya respondida sale de Avisos: lo anotado queda en Mi semana.
+const avVisible=a=>!((a.k||a.id)==="mood"&&a.ans)&&(!(a.id in AV_TURNO)||S.turnos.some(t=>t.id===AV_TURNO[a.id]))&&(!a.tid||S.turnos.some(t=>t.id===a.tid));
 // Deja un aviso en la campana de otro jugador. Con "push", el servidor también se lo manda al celular.
 function notify(uid,k,t,title,body){
   const u=DB.users[uid];if(!u||uid===CURU)return;
@@ -1376,7 +1385,7 @@ function avisoHTML(a){
   else if(k==="pen"){h="Perdiste la prioridad por 10 turnos";b=`No se abonaron los ${ars(d.amt)} de la cancelación del ${d.turno}. En tus próximos 10 turnos vas a ver los nuevos después del resto.`}
   else if(k==="repl"){h=`${first(a.who)} tomó tu lugar`;b=`Turno del ${a.dd} a las ${a.ini}. No tenés que abonar nada.`}
   else if(k==="tcancel"){h=`${first(a.who)} canceló el turno`;b=`Turno del ${a.dd} a las ${a.ini} en ${CL[a.club].n}. No tenés que abonar nada.`}
-  else if(a.push){h=a.push.t;b=a.push.b;if(a.tid)extra=`<button class="link" data-a="turno" data-id="${a.tid}">Ver turno</button>`}
+  else if(a.push&&k!=="mood"){h=a.push.t;b=a.push.b;if(a.tid)extra=`<button class="link" data-a="turno" data-id="${a.tid}">Ver turno</button>`}
   else if(k==="mood"){h=`¿Cómo te fue en ${CL[a.club||"tac"].n}?`;
     if(a.ans){const r=typeof a.ans==="object"?a.ans:{animo:a.ans};b=`Anotado: ${SURVEY.filter(q=>r[q.k]!=null&&q.dim).map(q=>`${q.dim.toLowerCase()} ${optTxt(q,r[q.k]).toLowerCase()}`).join(" · ")}. Lo ves en tu semana.`;extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
     else{b="Terminó tu turno. Contanos cómo saliste de la cancha.";extra=`<button class="btn line" style="margin-top:10px" data-a="svopen" data-av="${a.id}">Responder</button>`}}
@@ -1519,8 +1528,7 @@ document.addEventListener("click",e=>{
    case "invsin":{S.invited=[...(S.invited||[]),id];const s=STATS_BY[CV].sin.find(x=>x.n===id);render();toast(`Le avisamos a ${first(s.con[0])} para que invite a ${first(id)} a su próximo turno.`);break}
    case "gshift":S.gdate=shiftDay(S.gdate,+id);render();break;
    case "closeturno":{
-    const t=T(),us=t.ppl.filter(x=>x.uid);
-    us.forEach(x=>DB.users[x.uid].av.unshift({id:"m"+Date.now()+x.uid,k:"mood",club:t.club,sec:"hoy",un:1,ago:"ahora"}));
+    const t=T(),us=askMood(t);
     S.turnos=S.turnos.filter(x=>x!==t);
     const g=S.grid.find(x=>x.tid===t.id);if(g){g.st="pub";delete g.tid}
     render();toast(us.length?`Turno cerrado. A ${andList(us.map(x=>first(pname(x))))} ${us.length>1?"les llegó el aviso para contar cómo se sintieron":"le llegó el aviso para contar cómo se sintió"}.`:"Turno cerrado.");break}
