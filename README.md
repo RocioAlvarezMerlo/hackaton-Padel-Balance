@@ -2,8 +2,8 @@
 
 Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sedentarismo laboral, el aislamiento y el burnout, que ataca la excusa más común para no jugar: "no tengo con quién".
 
-- **Jugadores (celular):** [URL de Cloud Run]
-- **Clubes (computadora):** [URL de Cloud Run]/club
+- **Jugadores (celular):** https://padel-balance-3kcu3qpm7a-rj.a.run.app
+- **Clubes (computadora):** https://padel-balance-3kcu3qpm7a-rj.a.run.app/club
 - **Versión de presentación, con explicación al costado:** https://rocioalvarezmerlo.github.io/hackaton-Padel-Balance/
 
 ## Qué hace

@@ -131,7 +131,8 @@ def create_app(store):
             return JSONResponse({"version": v, "changed": True, "shared": s, "users": u}, status_code=409)
         return {"version": version}
 
-    @app.get("/healthz")
+    # Cloud Run reserva /healthz, por eso el chequeo va en /api/health.
+    @app.get("/api/health")
     def health():
         return {"ok": True}
 
