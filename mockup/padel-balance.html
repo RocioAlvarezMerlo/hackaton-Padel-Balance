@@ -939,11 +939,11 @@ function fijoClash(f,skipId){
 function readFijo(k){return {grupo:$("#fg-"+k).value.trim(),dia:$("#fd-"+k).value,ini:$("#fh-"+k).value,cancha:+$("#fc-"+k).value}}
 
 function cCobros(){
-  const lbl={pend:'<span class="chip t">Pendiente</span>',paid:'<span class="chip">Pagó</span>',pen:'<span class="chip g">Sin pagar · prioridad suspendida</span>'};
+  const lbl={pend:'<span class="chip t">Pendiente</span>',paid:'<span class="chip">Pagado</span>',pen:'<span class="chip g">Pierde prioridad</span>'};
   return `<p class="small mut">Cancelaciones con menos de 24 h. La persona le abona al club el 50% de su parte, en persona o por transferencia, o consigue quien la reemplace. Si no paga en 7 días, pierde la prioridad para reservar en sus siguientes 10 turnos, en todos los clubes de Padel Balance.</p>
    ${ofClub(S.debts).length?`<section class="ct"><div class="tbl"><table class="rows"><thead><tr><th>Quién</th><th>Turno cancelado</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
     ${ofClub(S.debts).map(d=>`<tr><td><b>${esc(d.who)}</b></td><td>${d.turno}</td><td class="num">${ars(d.amt)}</td><td>${lbl[d.st]}</td>
-     <td>${d.st==="pend"?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn line" data-a="dpaid" data-id="${d.id}">Ya pagó</button><button class="btn ghost" data-a="dpen" data-id="${d.id}">Simular 7 días sin pagar</button></div>`:""}</td></tr>`).join("")}
+     <td>${d.st==="pend"?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn line" data-a="dpaid" data-id="${d.id}">Ya pagó</button><button class="btn ghost" data-a="dpen" data-id="${d.id}">No pagó</button></div>`:""}</td></tr>`).join("")}
    </tbody></table></div></section>`:`<p class="mut">No hay cobros pendientes.</p>`}`;
 }
 const ICON={
