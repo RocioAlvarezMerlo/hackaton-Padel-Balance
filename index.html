@@ -1782,6 +1782,8 @@ function applyRemote(r){
   const users={};for(const k of Object.keys(seed.users))users[k]={...seed.users[k],...((r.users||{})[k]||{})};
   const ok=r.shared&&r.shared.v===2;
   DB=ok?{shared:r.shared,users}:seed;
+  // Una versión vieja de la app en caché puede guardar celdas o turnos sin fecha: se descartan para que no trabe la carga.
+  if(ok){const sh=DB.shared;sh.grid=(sh.grid||[]).filter(g=>g&&g.iso);sh.turnos=(sh.turnos||[]).filter(t=>t&&t.iso)}
   CL=DB.shared.cl;VER=r.version;SAVED=ok?snap():"";
 }
 // Guarda en segundo plano lo que cambió. Si otra persona guardó antes, trae lo último y avisa.
