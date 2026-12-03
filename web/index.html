@@ -1028,6 +1028,7 @@ function vInicio(){
    <div class="between" style="align-items:flex-start"><div><p class="eyebrow">${todayTxt().replace(/^./,c=>c.toUpperCase())}</p><h1 class="t" style="margin-top:2px">Hola, ${esc(first(ME()))}</h1></div>
     ${meBtn()}</div>
    ${debtBlock()}
+   ${pushCard()}
    ${hero}
    <section>
     <div class="between"><h2 class="s">Moverte hoy</h2><span class="small mut">${done>=4?"Hiciste los 4":`${done} de 4 hechos`}</span></div>
@@ -1556,7 +1557,7 @@ document.addEventListener("click",e=>{
    case "dpen":{const d=S.debts.find(x=>x.id===id);d.st="pen";if(d.uid){DB.users[d.uid].penal=10;DB.users[d.uid].av.unshift({id:"n"+id,k:"pen",ref:id,sec:"hoy",un:1,ago:"ahora"})}render();toast(`Prioridad suspendida para ${first(d.who)} en sus próximos 10 turnos, en todos los clubes.`);break}
    case "join":join(T());break;
    case "seg":S.seg=id;render();break;
-   case "pushon":PUSH_BUSY=true;$("#accmenu").innerHTML=menuHTML();pushSync(true).then(()=>{if(PUSH_ON)toast("Listo: te avisamos en el celular aunque la app esté cerrada.")}).catch(()=>toast("No se pudieron activar los avisos. Probá de nuevo.")).finally(()=>{PUSH_BUSY=false;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML()});break;
+   case "pushon":PUSH_BUSY=true;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML();else render();pushSync(true).then(()=>{if(PUSH_ON)toast("Listo: te avisamos en el celular aunque la app esté cerrada.")}).catch(()=>toast("No se pudieron activar los avisos. Probá de nuevo.")).finally(()=>{PUSH_BUSY=false;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML();else render()});break;
    case "install":if(INSTALL){const ev=INSTALL;INSTALL=null;ev.prompt();ev.userChoice.catch(()=>{}).finally(()=>render())}else{S.instHelp=!S.instHelp;if(!$("#accmenu").hidden)$("#accmenu").innerHTML=menuHTML();else render()}break;
    case "psub":S.psub=id;render();break;
    case "ntab":S.nivelTab=id;render();break;
@@ -1729,10 +1730,12 @@ async function pushSync(ask){
 function pushHTML(){
   if(!ONLINE||!PUSH_OK())return "";
   if(IOS&&!STANDALONE())return `<p class="small mut">Para recibir avisos en el iPhone, primero instalá la app en la pantalla de inicio.</p>`;
-  if(Notification.permission==="denied")return `<p class="small mut">Los avisos están bloqueados para este sitio. Habilitalos en la configuración del navegador.</p>`;
+  if(Notification.permission==="denied")return `<p class="small">Los avisos están bloqueados para esta página. En Chrome, tocá el ícono a la izquierda de la dirección, entrá a <b>Permisos</b> y poné <b>Notificaciones: Permitir</b>. Después volvé a abrir la app.</p>`;
   if(PUSH_ON)return `<p class="small mut">${svg('<path d="M20 6 9 17l-5-5"/>',16)} Avisos en el celular activados para ${esc(first(ME()))}.</p>`;
   return `<button class="btn line full" data-a="pushon" ${PUSH_BUSY?"disabled":""}>Activar avisos en el celular</button>`;
 }
+// En Inicio, hasta que se activan: un botón escondido en el menú pasa inadvertido.
+function pushCard(){const x=PUSH_ON?"":pushHTML();return x?`<section class="note"><p style="font-weight:600;margin-bottom:6px">Avisos en el celular</p><p class="small" style="margin-bottom:10px">Te avisamos cuando se arma un turno en tus horarios, cuando alguien se suma o se baja de tu turno, y para que te muevas durante el trabajo.</p>${x}</section>`:""}
 /* Instalar la app: botón visible en vez de depender del aviso del navegador, que pasa inadvertido. */
 let INSTALL=null;
 // Si ya está instalada, en el navegador se avisa en vez de ofrecer instalarla de nuevo.

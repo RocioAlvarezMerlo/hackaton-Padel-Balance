@@ -218,7 +218,12 @@ def create_app(store, sender=None, verify=None):
     @app.get("/")
     @app.get("/club")
     def index():
-        return FileResponse(WEB / "index.html")
+        # Sin caché: así el celular siempre trae la versión nueva de la app.
+        return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/sw.js")
+    def service_worker():
+        return FileResponse(WEB / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
     if WEB.exists():
         app.mount("/", StaticFiles(directory=WEB), name="web")
