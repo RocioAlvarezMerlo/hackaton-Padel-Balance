@@ -47,6 +47,14 @@ def test_no_jugador_repetido_ni_cancha_doble():
     assert c.put("/api/state", json={"version": 0, "shared": {"turnos": [turno(1), turno(2, cancha=2)]}, "users": {}}).status_code == 200
 
 
+def test_cors_solo_para_github_pages():
+    c = client()
+    ok = c.options("/api/state", headers={"Origin": "https://rocioalvarezmerlo.github.io", "Access-Control-Request-Method": "PUT"})
+    assert ok.headers.get("access-control-allow-origin") == "https://rocioalvarezmerlo.github.io"
+    otro = c.options("/api/state", headers={"Origin": "https://otro.example", "Access-Control-Request-Method": "PUT"})
+    assert "access-control-allow-origin" not in otro.headers
+
+
 def test_usuario_desconocido_y_version_faltante():
     c = client()
     assert c.put("/api/state", json={"version": 0, "shared": {}, "users": {"intruso": {}}}).status_code == 422

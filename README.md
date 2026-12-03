@@ -8,14 +8,16 @@ Pádel en tus horarios libres, en canchas de baja demanda. Una app contra el sed
 
 ## Qué hace
 
-**Para quien juega**, la app cruza su calendario con las canchas libres de los clubes y le ofrece turnos en sus huecos. Puede sumarse a un turno armado, organizar uno propio e invitar a gente que use la app o no. También registra consejos para moverse durante el día, los minutos activos contra la meta de 150 de la OMS y cómo se sintió después de cada partido.
+**Para quien juega**, la app cruza sus horarios libres con las canchas libres de los clubes y le ofrece turnos en sus huecos. Los horarios se cargan a mano en una grilla semanal (Configuración) o se toman del calendario conectado. Puede sumarse a un turno armado, organizar uno propio e invitar a gente que use la app o no. También registra consejos para moverse durante el día y los minutos activos contra la meta de 150 de la OMS. Al terminar cada partido responde una encuesta corta de bienestar (emoción, cuerpo, lo social, desconexión del trabajo y si volvería con el grupo), y en Mi semana ve sus promedios por semana, mes y total.
 
-**Para el club**, el mostrador muestra:
+**Para el club**, el mostrador (hay dos clubes de ejemplo: Club Tacurú y Pádel Costanera) muestra:
 
 - la grilla de canchas: toda cancha libre se publica sola, y el club marca las que reservan por otro medio;
 - los turnos fijos de cada semana;
 - los turnos armados desde la app, con cuánto cobrarle a cada jugador y el registro de asistencia;
-- los cobros pendientes por cancelaciones tardías.
+- los cobros pendientes por cancelaciones tardías;
+- los precios por franja, con el historial de cambios y quién los hizo;
+- estadísticas de fidelización: cuántos jugadores vuelven y suben de nivel.
 
 ### Reglas
 
@@ -34,11 +36,12 @@ Abrí el link de jugadores en el celular y el de clubes en una computadora. Lo q
 
 El avatar de arriba a la derecha abre el menú de la cuenta:
 
-- **Cambiar de cuenta** entre Ro Fernández (Nuevo), Mica Sosa (Habitual), Juli Romero (De la casa) y Club Tacurú. Es el inicio de sesión simulado.
+- **Cambiar de cuenta** entre Rocio Alvarez (Nuevo), Mica Sosa (Habitual), Yuliano Markevichi (De la casa), Club Tacurú y Pádel Costanera. Es el inicio de sesión simulado.
+- **Configuración:** la grilla de horarios libres y la conexión con el calendario.
 - **Tema** claro, oscuro o el del sistema.
 - **Cerrar sesión.** En la cuenta del club, además, **Restaurar datos de ejemplo**.
 
-Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso del termómetro anímico.
+Cuando el club cierra un turno ("Terminó el partido"), a los jugadores les llega el aviso para responder la encuesta de bienestar.
 
 Para instalarla en el celular: menú del navegador > "Agregar a pantalla de inicio".
 

@@ -292,6 +292,80 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
   .tbl table.grid th:first-child{width:62px}
   .cell{padding:6px;min-height:64px}
 }
+
+/* Presentación (GitHub Pages): panel con la explicación y el selector de cuentas al costado */
+.qr{width:112px;height:112px;flex:none;background:#FBF9F6;padding:6px;border-radius:8px}
+.qr img,.qr canvas{width:100%;height:auto;display:block}
+.side .acc{color:var(--page-fg);border-bottom-color:var(--panel-line)}
+.side a{color:var(--page-fg);font-weight:600;text-underline-offset:3px}
+.side .acc[aria-pressed="true"]{background:var(--salvia-t);border-radius:10px;padding-left:8px;color:var(--ink)}
+.side .acc .sub{color:inherit;opacity:.75}
+@media (min-width:601px){
+  body.present .wrap{display:grid;grid-template-columns:410px minmax(0,1fr);gap:48px;align-items:start;max-width:1180px}
+  body.present .wrap.clubmode{grid-template-columns:minmax(0,1fr) 320px}
+  body.present .side{order:0}
+}
+@media (min-width:601px) and (max-width:900px){
+  body.present .wrap,body.present .wrap.clubmode{grid-template-columns:minmax(0,1fr)}
+  body.present .side{order:-1}
+}
+
+/* Franjas horarias de la configuración */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chipt{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:14px}
+.chipt[aria-pressed="true"]{background:var(--salvia-t);border-color:var(--salvia);color:var(--salvia-x);font-weight:600}
+.chipt:disabled{cursor:default}
+.wgrid{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+.wgrid .wh,.wgrid .wf{border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;min-height:36px;padding:0}
+.wgrid .wf{text-align:left;font-variant-numeric:tabular-nums;font-size:12px}
+.wgrid .wc{min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--card);padding:0}
+.wgrid .wc[aria-pressed="true"]{background:var(--salvia);border-color:var(--salvia)}
+.wgrid button:disabled{cursor:default}
+.wgrid .wc:disabled{opacity:.85}
+
+/* Configuración compacta: la grilla y "Guardar selección" entran en una pantalla; el botón queda fijo abajo igual */
+.pad.cfg{gap:14px;padding-top:20px;padding-bottom:0}
+.cfg .wgrid{gap:3px}
+.cfg .wgrid .wc{min-height:34px;border-radius:7px}
+.cfg .wgrid .wh{min-height:26px}
+.cfg .wgrid .wf{min-height:34px}
+.cfg .legend{margin-top:0}
+.savebar{position:sticky;bottom:0;background:var(--arena);padding:8px 0 16px;margin-top:-4px}
+
+/* Bienestar después de jugar */
+.wbrow{display:grid;grid-template-columns:92px minmax(0,1fr) 30px 92px;gap:10px;align-items:center;padding:7px 0}
+.wbl{font-size:14px;font-weight:500}
+.wbbar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.wbbar i{display:block;height:100%;background:var(--salvia);border-radius:5px}
+.wbv{font-variant-numeric:tabular-nums;text-align:right}
+.wbw{text-align:right;line-height:1.2}
+.moodbtns button[aria-pressed="true"]{background:var(--salvia-t);border-color:var(--salvia);color:var(--salvia-x);font-weight:600}
+
+/* Opciones de la encuesta: se acomodan en renglones para que ninguna palabra quede cortada */
+.moodbtns.sv{display:flex;flex-wrap:wrap;gap:6px}
+.moodbtns.sv button{flex:1 1 auto;padding:0 12px;font-size:13px;white-space:nowrap}
+
+/* Pantalla de la encuesta */
+.sv-screen{min-height:100%;padding-bottom:0}
+.svq{font-size:24px;line-height:1.2;text-wrap:balance}
+.svopts{display:grid;gap:10px}
+.svopt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:16px;text-align:left}
+.svopt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center}
+.svopt[aria-checked="true"]{border:2px solid var(--salvia);background:var(--salvia-t);font-weight:600}
+.svopt[aria-checked="true"] .rd{border-color:var(--salvia-x)}
+.svopt[aria-checked="true"] .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--salvia-x)}
+.svbar{position:sticky;bottom:0;margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0 20px;background:var(--arena)}
+.svdone{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.svcheck{width:56px;height:56px;border-radius:50%;background:var(--salvia-t);color:var(--salvia-x);display:grid;place-items:center}
+@media (prefers-reduced-motion: reduce){.svopt{transition:none}}
+
+/* Logo: pelota con la línea del latido; el borde de la línea toma el color del fondo donde está */
+.brand{display:flex;align-items:center;gap:10px}
+.logo{flex:none}.logo path,.logo polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.logo .lb{stroke:var(--logo-bg,var(--arena))}.logo .ll{stroke:var(--logo-ll,var(--terra))}
+.side{--logo-bg:var(--page);--logo-ll:#A35E47}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .side{--logo-ll:#E0907A}}
+:root[data-theme="dark"] .side{--logo-ll:#E0907A}
 </style>
 </head>
 <body>
@@ -308,9 +382,58 @@ nav.tabs .badge,.bell .badge{position:absolute;top:4px;left:50%;margin-left:4px;
   </div>
   <section class="clubp" id="clubp" hidden aria-label="Mostrador del club"></section>
   <div class="toast page" id="ptoast" role="status"></div>
+  <aside class="side" id="side" hidden>
+    <button class="btn line sideclose" data-a="demo">Volver a la app</button>
+    <div>
+      <h1 class="brand"><svg class="logo" width="48" height="48" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="#8DA38B"/><path class="lb" d="M44 72 C70 92 70 108 44 128 M156 72 C130 92 130 108 156 128" stroke-width="5"/><polyline class="lb" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="20"/><polyline class="ll" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="10"/></svg>Padel Balance</h1>
+      <p style="margin-top:8px">Pádel en tus horarios libres, en canchas que estaban vacías. Contra el sedentarismo laboral, el aislamiento y el burnout, empezando por la excusa más común: "no tengo con quién jugar".</p>
+    </div>
+    <div class="box">
+      <h2 id="accLbl">Ver la app como</h2>
+      <div role="group" aria-labelledby="accLbl" id="sideAcc"></div>
+    </div>
+    <div class="box">
+      <h2>Probala en tu celular</h2>
+      <div class="row" style="gap:14px;align-items:center"><div id="qr" class="qr" aria-hidden="true"></div>
+       <p class="profdesc" style="margin:0">Escaneá el código para abrir la app del jugador. Lo que hagas ahí aparece en el mostrador del club a los pocos segundos.</p></div>
+      <p class="profdesc"><a href="https://padel-balance-3kcu3qpm7a-rj.a.run.app" target="_blank" rel="noopener">App del jugador</a> · <a href="https://padel-balance-3kcu3qpm7a-rj.a.run.app/club" target="_blank" rel="noopener">Mostrador del club</a></p>
+    </div>
+    <div class="box">
+      <h2>Qué probar</h2>
+      <ol>
+        <li><b>Rocio (Nuevo):</b> en Turnos, sumate al viernes 4 en Pádel Costanera. Con vos son 4 nuevos y tu parte sale gratis. Pedí la paleta.</li>
+        <li><b>Rocio:</b> el jueves 3 a las 08:00 está reservado para alguien De la casa. Pasá a <b>Yuliano</b> y apadrinalo, con su descuento.</li>
+        <li><b>Mica (Habitual):</b> usá el turno gratis de Club Tacurú al sumarte a un turno ahí.</li>
+        <li><b>Rocio:</b> cancelá el miércoles (faltan menos de 24 h). En el <b>club</b>, Cobros pendientes, marcá si pagó.</li>
+        <li><b>Club:</b> en Turnos de la app, cobrale a Rocio (le suma un partido) y cerrá el turno: a Rocio le llega la encuesta de bienestar en la campana.</li>
+        <li><b>Club:</b> en Canchas, marcá una cancha como reservada por otro medio: desaparece de "Organizar uno".</li>
+        <li><b>Pádel Costanera:</b> el segundo club tiene su propio mostrador, con sus canchas, precios, turnos fijos y estadísticas.</li>
+        <li><b>Mi semana:</b> mirá Semana, Mes y Total.</li>
+        <li><b>Configuración</b> (menú del avatar): cargá tus horarios libres a mano o conectá Google Calendar, y mirá cómo cambian los turnos que ves. La conexión con el calendario está simulada.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h2>Cómo funciona</h2>
+      <ul>
+        <li>La web y la API corren en Cloud Run (Python). Los datos se guardan en Firestore, con copia diaria.</li>
+        <li>Celular y computadora se sincronizan cada 4 segundos.</li>
+        <li>No se cobra en la app: el club cobra en el mostrador y eso registra la asistencia.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>A definir con los clubes</h2>
+      <ul>
+        <li>Si el primer partido gratis aplica en turnos apadrinados, donde nunca se llega a 4 nuevos.</li>
+        <li>El plazo para abonar una cancelación tardía antes de perder la prioridad. En la demo, 7 días.</li>
+      </ul>
+      <p class="profdesc">Nombres, clubes, precios e historial son de ejemplo. La demo transcurre el martes 1 de diciembre de 2026 a las 18 h.</p>
+    </div>
+  </aside>
+  <button class="demobtn" id="demoBtn" data-a="demo" hidden aria-controls="side" aria-expanded="false">Demo</button>
 
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -321,7 +444,22 @@ const first=n=>n.split(" ")[0];
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const LV={nuevo:"Nuevo",habitual:"Habitual",casa:"De la casa"};
 const lvOf=n=>n>=24?"casa":n>=10?"habitual":"nuevo";
-const MOODS=["Agotada","Cansada","Normal","Bien","Con energía"];
+const MOODS=["Peor","Igual","Un poco mejor","Mejor","Mucho mejor"];
+// Emoción que dejó el partido. No es una escala: se cuenta cuál se repite, no se promedia.
+const EMOS=["Alegría","Satisfacción","Motivación","Frustración","Cansancio"];
+const EMO_SCORE=[5,4,4,1,2]; // para el ánimo promedio de los récords
+// Encuesta de bienestar al salir de la cancha: ánimo, cuerpo, lo social, la desconexión del trabajo y si volvería con el grupo.
+const SURVEY=[
+ {k:"emo",q:"¿Qué emoción te dejó el partido?",dim:"Emoción",cat:1,o:EMOS},
+ {k:"cuerpo",q:"¿Cómo sentís el cuerpo?",dim:"Cuerpo",o:["Con molestias","Muy cargado","Cargado pero bien","Suelto","Liviano"]},
+ {k:"grupo",q:"¿Cómo fue estar con el grupo?",dim:"Lo social",o:["Incómodo","Distante","Normal","Cómodo","Muy a gusto"]},
+ {k:"desc",q:"¿Pudiste despejarte del trabajo?",dim:"Desconexión",o:["Nada","Un poco","Del todo"],v:[1,3,5]},
+ {k:"volver",q:"¿Volverías a jugar con este grupo?",o:["Sí","No"],v:[1,0]}
+];
+const optVal=(sq,i)=>sq.v?sq.v[i]:i+1;
+const optTxt=(sq,v)=>sq.v?sq.o[sq.v.indexOf(v)]:sq.o[v-1];
+// Historial de ejemplo de cada perfil (cuerpo, grupo, desconexión), alineado con su historial de ánimo.
+const WB0={nuevo:{e:[3,2,5,2,1],c:[2,3,3,3,4],g:[3,3,4,4,5],d:[3,3,5,3,5]},habitual:{e:[2,5,2,2,1],c:[4,3,4,4,4],g:[4,4,4,5,5],d:[5,3,5,5,5]},casa:{e:[2,1,2,1,1],c:[4,4,4,5,4],g:[5,5,4,5,5],d:[5,5,5,5,5]}};
 const PEOPLE=["Lu Ortiz","Martín Díaz","Pablo Ríos","Sofi Benítez","Caro Gómez"];
 const NOAPP=new Set(["Pablo Ríos","Caro Gómez"]);
 const CL0={tac:{n:"Club Tacurú",alta:60000,baja:36000,paleta:5000},cos:{n:"Pádel Costanera",alta:54000,baja:33000,paleta:4500}};
@@ -329,7 +467,8 @@ let CL;
 // Grilla de Club Tacurú: cq = turno de Padel Balance, pub = publicado y libre, tel = reservado por teléfono, off = sin publicar.
 // Los clubes abren de 08 a 24 h; alta demanda de 18 a 22 h, el resto baja.
 const HRS=[["08:00","10:00","baja"],["10:00","12:00","baja"],["12:00","14:00","baja"],["14:00","16:00","baja"],["16:00","18:00","baja"],["18:00","20:00","alta"],["20:00","22:00","alta"],["22:00","00:00","baja"]];
-const GDAYS=[{day:"Miércoles 2",dd:"Mié 2",wd:"Miércoles",off:0},{day:"Jueves 3",dd:"Jue 3",wd:"Jueves",off:24}];
+const GDAYS=[{day:"Miércoles 2",dd:"Mié 2",wd:"Miércoles",off:0},{day:"Jueves 3",dd:"Jue 3",wd:"Jueves",off:24},{day:"Viernes 4",dd:"Vie 4",wd:"Viernes",off:48},{day:"Sábado 5",dd:"Sáb 5",wd:"Sábado",off:72}];
+const HOST_DD=["Mié 2","Jue 3"]; // días que se ofrecen al organizar un turno
 const WD=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const HBASE={"08:00":14,"10:00":16,"12:00":18,"14:00":20,"16:00":22,"18:00":24,"20:00":26,"22:00":28};
 function grid0(){
@@ -341,18 +480,28 @@ function grid0(){
   return g;
 }
 const COS_SLOTS=[
- {key:"cos|Jue 3|08:00|2",club:"cos",day:"Jueves 3",dd:"Jue 3",ini:"08:00",fin:"10:00",h:38,dem:"baja",cancha:2},
- {key:"cos|Sáb 5|08:00|1",club:"cos",day:"Sábado 5",dd:"Sáb 5",ini:"08:00",fin:"10:00",h:86,dem:"baja",cancha:1}
+ {key:"cos|Jue 3|08:00|2",club:"cos",day:"Jueves 3",dd:"Jue 3",wd:"Jueves",ini:"08:00",fin:"10:00",h:38,dem:"baja",cancha:2},
+ {key:"cos|Sáb 5|08:00|1",club:"cos",day:"Sábado 5",dd:"Sáb 5",wd:"Sábado",ini:"08:00",fin:"10:00",h:86,dem:"baja",cancha:1}
 ];
-// El jugador de la demo trabaja de 10 a 18: solo ve huecos fuera de ese horario.
-const freeForMe=x=>x.ini<"10:00"||x.ini>="18:00";
+// Horarios libres de cada jugador: franjas de 2 h para días de semana (wk) y fines de semana (we).
+const FRANJAS=HRS.map(h=>h[0]);
+const CAL_BUSY=["10:00","12:00","14:00","16:00"]; // calendario de ejemplo: trabajo de lunes a viernes de 10 a 18 h
+const WEEKDAY=wd=>!["Sábado","Domingo"].includes(wd);
+// days: por cada día de la semana, las franjas libres. Por defecto, mañana temprano y noche entre semana; todo el fin de semana.
+const daysFrom=(wk,we)=>Object.fromEntries(WD.map(d=>[d,[...(WEEKDAY(d)?wk:we)]]));
+const HOR0=()=>({src:"manual",days:daysFrom(["08:00","18:00","20:00","22:00"],FRANJAS),cal:null});
+const fitsMe=(wd,ini)=>{const h=S.horarios;if(!h||!h.days)return true;return (h.days[wd]||[]).includes(ini)};
+const freeForMe=x=>fitsMe(x.wd,x.ini);
+const turnoFits=t=>fitsMe(t.day.split(" ")[0],t.ini);
 // Toda cancha libre se publica sola. La bloquean un turno de Padel Balance, un turno fijo o una reserva por otro medio.
-const fijoOf=g=>S.fijos.find(f=>f.dia===g.wd&&f.ini===g.ini&&f.cancha===g.cancha);
+const fijoOf=g=>S.fijos.find(f=>(f.club||"tac")===(g.club||"tac")&&f.dia===g.wd&&f.ini===g.ini&&f.cancha===g.cancha);
 const eff=g=>g.st==="cq"?"cq":fijoOf(g)?"fijo":g.st;
 const FIJOS0=()=>[
- {id:"f1",grupo:"Los del jueves (Marcos Díaz)",dia:"Jueves",ini:"18:00",cancha:2},
- {id:"f2",grupo:"Oficina Sur",dia:"Miércoles",ini:"20:00",cancha:3},
- {id:"f3",grupo:"Las Ruiz",dia:"Lunes",ini:"20:00",cancha:1}
+ {id:"f1",club:"tac",grupo:"Los del jueves (Marcos Díaz)",dia:"Jueves",ini:"18:00",cancha:2},
+ {id:"f2",club:"tac",grupo:"Oficina Sur",dia:"Miércoles",ini:"20:00",cancha:3},
+ {id:"f3",club:"tac",grupo:"Las Ruiz",dia:"Lunes",ini:"20:00",cancha:1},
+ {id:"f4",club:"cos",grupo:"Profes del Nacional",dia:"Martes",ini:"20:00",cancha:1},
+ {id:"f5",club:"cos",grupo:"Los Acosta",dia:"Viernes",ini:"18:00",cancha:2}
 ];
 // Una entrada por día y horario: si hay varias canchas libres, se ofrece la de número más bajo.
 // Filtro de calendario del mostrador. La demo transcurre el martes 1 de diciembre de 2026 a las 18 h.
@@ -364,24 +513,29 @@ function dayInfo(iso){
   return {iso,wd,day:`${wd} ${n}${dec?"":` de ${MONTHS[d.getMonth()]}`}`,k:known?known.dd:iso,days};
 }
 // Crea la grilla de un día la primera vez que se mira: todo libre, salvo lo que bloqueen los turnos fijos.
-function ensureDay(iso){
-  const i=dayInfo(iso);if(S.grid.some(g=>g.key.startsWith(`tac|${i.k}|`)))return;
-  HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>S.grid.push({key:`tac|${i.k}|${a}|${c}`,club:"tac",day:i.day,dd:i.k,ini:a,fin:b,dem,cancha:c,wd:i.wd,h:i.days*24+(+a.slice(0,2))-18,st:i.days*24+(+a.slice(0,2))-18<0?"past":"pub"})));
+function ensureDay(iso,club=CV){
+  const i=dayInfo(iso);if(S.grid.some(g=>g.key.startsWith(`${club}|${i.k}|`)))return;
+  HRS.forEach(([a,b,dem])=>[1,2,3].forEach(c=>S.grid.push({key:`${club}|${i.k}|${a}|${c}`,club,day:i.day,dd:i.k,ini:a,fin:b,dem,cancha:c,wd:i.wd,h:i.days*24+(+a.slice(0,2))-18,st:i.days*24+(+a.slice(0,2))-18<0?"past":"pub"})));
+  S.turnos.filter(t=>t.club===club&&t.dd===i.k).forEach(t=>{const g=S.grid.find(x=>x.key===`${club}|${i.k}|${t.ini}|${t.cancha}`);if(g){g.st="cq";g.tid=t.id}});
 }
 const shiftDay=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);const s=d.toISOString().slice(0,10);return s<TODAY?TODAY:s};
-const hostSlots=()=>{const seen=new Set();return [...S.grid.filter(x=>eff(x)==="pub"&&freeForMe(x)&&GDAYS.some(g=>g.dd===x.dd)),...COS_SLOTS].sort((a,b)=>a.h-b.h||a.cancha-b.cancha).filter(x=>{const k=x.club+x.dd+x.ini;if(seen.has(k))return false;seen.add(k);return true})};
+const hostSlots=()=>{const seen=new Set();return [...S.grid.filter(x=>eff(x)==="pub"&&freeForMe(x)&&HOST_DD.includes(x.dd)),...COS_SLOTS].sort((a,b)=>a.h-b.h||a.cancha-b.cancha).filter(x=>{const k=x.club+x.dd+x.ini;if(seen.has(k))return false;seen.add(k);return true})};
 let MODE="jugador";
 // Cuentas de la demo. Cambiar de cuenta es el inicio de sesión simulado.
 const ACCOUNTS=[
- {id:"nuevo",name:"Ro Fernández",sub:"Nuevo en Club Tacurú"},
+ {id:"nuevo",name:"Rocio Alvarez",sub:"Nuevo en Club Tacurú"},
  {id:"habitual",name:"Mica Sosa",sub:"Habitual en Club Tacurú"},
- {id:"casa",name:"Juli Romero",sub:"De la casa en Club Tacurú"},
- {id:"club",name:"Club Tacurú",sub:"Mostrador del club"}
+ {id:"casa",name:"Yuliano Markevichi",sub:"De la casa en Club Tacurú"},
+ {id:"club",name:"Club Tacurú",sub:"Mostrador del club",club:"tac"},
+ {id:"club_cos",name:"Pádel Costanera",sub:"Mostrador del club",club:"cos"}
 ];
 let SIGNED=true;
 const accOf=id=>ACCOUNTS.find(a=>a.id===id);
 const ME=()=>accOf(S.k).name;
-const CUR=()=>MODE==="club"?accOf("club"):accOf(S.k);
+let CV="tac"; // club que muestra el mostrador
+const clubAcc=()=>ACCOUNTS.find(a=>a.club===CV);
+const CUR=()=>MODE==="club"?clubAcc():accOf(S.k);
+const ofClub=l=>(l||[]).filter(x=>(x.club||"tac")===CV);
 const DAYS=["Mié","Jue","Vie","Sáb","Dom","Lun","Hoy"],SUG=[4,4,4,2,2,4,4];
 const TIPS=[
  {t:"Caminá 15 minutos después de comer",w:"Ayuda a la digestión y a bajar el azúcar después de la comida.",min:15,walk:1},
@@ -433,17 +587,17 @@ const PLAYED_WITH=[{n:"Lu Ortiz",d:"Habitual · 6.ª categoría · jugaron 2 vec
 
 function avisos(k){
   const A=[{id:"mood",sec:"hoy",un:1,ago:"hace 10 min"},{id:"inv",sec:"hoy",un:1,ago:"hace 2 h"},{id:"tips",sec:"semana",un:0,ago:"domingo"}];
-  // Los avisos del turno del miércoles son solo de Ro, que es quien está anotada.
+  // Los avisos del turno del miércoles son solo de Rocio, que es quien está anotada.
   if(k==="nuevo"){A.splice(1,0,{id:"join",sec:"hoy",un:1,ago:"hace 1 h"});A.splice(3,0,{id:"cancel",sec:"semana",un:0,ago:"lunes"});A.push({id:"paleta",sec:"semana",un:0,ago:"sábado"})}
   if(k==="casa")A.splice(1,0,{id:"padr",sec:"hoy",un:1,ago:"hace 40 min"});
   return A;
 }
 
 /* Datos: los del club son compartidos; los de cada jugador, propios. Con API se guardan en Firestore. */
-const USERF=["played","voucher","paleta","cat","today","addWalk","addPausa","tipI","mood","last","av","penal","pedido"];
+const USERF=["wb","horarios","played","voucher","paleta","cat","today","addWalk","addPausa","tipI","mood","last","av","penal","pedido"];
 const SHARED=["turnos","grid","fijos","prices","debts","invited","fInvited"];
-const userSeed=k=>{const p=PROF[k];return {played:{...p.played},voucher:{...p.voucher},paleta:p.paleta?{...p.paleta}:null,cat:p.cat,today:p.week.tips[6],addWalk:0,addPausa:0,tipI:0,mood:p.mood.map(m=>[...m]),last:LAST(),av:avisos(k),penal:0,pedido:false}};
-const seedDB=()=>({shared:{turnos:BASE(),grid:grid0(),fijos:FIJOS0(),prices:PRICES0(),debts:[{id:"d0",who:"Nico Leiva",club:"tac",amt:4500,turno:"Sáb 28 · 10:00",st:"pend"}],invited:[],fInvited:[],cl:JSON.parse(JSON.stringify(CL0))},users:{nuevo:userSeed("nuevo"),habitual:userSeed("habitual"),casa:userSeed("casa")}});
+const userSeed=k=>{const p=PROF[k],W=WB0[k];return {wb:p.mood.map((m,i)=>({f:m[1],emo:W.e[i],cuerpo:W.c[i],grupo:W.g[i],desc:W.d[i],volver:1})),horarios:HOR0(),played:{...p.played},voucher:{...p.voucher},paleta:p.paleta?{...p.paleta}:null,cat:p.cat,today:p.week.tips[6],addWalk:0,addPausa:0,tipI:0,mood:p.mood.map(m=>[...m]),last:LAST(),av:avisos(k),penal:0,pedido:false}};
+const seedDB=()=>({shared:{turnos:BASE(),grid:grid0(),fijos:FIJOS0(),prices:PRICES0(),debts:[{id:"d0",who:"Nico Leiva",club:"tac",amt:4500,turno:"Sáb 28 · 10:00",st:"pend"},{id:"d1",who:"Leo Acosta",club:"cos",amt:4125,turno:"Vie 27 · 08:00",st:"pend"}],invited:[],fInvited:[],cl:JSON.parse(JSON.stringify(CL0))},users:{nuevo:userSeed("nuevo"),habitual:userSeed("habitual"),casa:userSeed("casa")}});
 let DB,CURU="nuevo";
 const UI={view:"inicio",back:"inicio",turnoId:null,seg:"libres",nivelTab:"clubs",org:null,cancelAsk:false,menu:false,resetAsk:false,gdate:"2026-12-02",wtab:"semana",opt:{voucher:false,paleta:false},fEdit:null,fDel:null,ctab:"canchas"};
 // S junta la pantalla, los datos del club y los del jugador actual, así el resto del código lee un solo objeto.
@@ -493,18 +647,33 @@ function faltanTxt(t){const n=free(t);return n<=0?"completo":n===1?"falta 1":`fa
 const sc=$("#scroll");
 function go(view,opts={}){
   if(["inicio","turnos","semana","avisos","nivel"].includes(view))S.back=view;
-  S.view=view;Object.assign(S,opts);render(true);
+  S.view=view;Object.assign(S,opts);render(true);pushNav();
 }
+// Botón atrás del celular: cada pantalla es una entrada del historial; atrás primero cierra el menú o la hoja abierta.
+const navState=()=>({v:S.view,t:S.turnoId,c:S.ctab});
+let fromPop=false;
+function pushNav(){if(fromPop)return;try{const st=navState(),cur=history.state;if(cur&&cur.v===st.v&&cur.t===st.t&&cur.c===st.c)return;history.pushState(st,"")}catch(e){}}
+window.addEventListener("popstate",e=>{
+  if(!$("#accmenu").hidden||S.menu||!$("#sheet").hidden){closeMenu();S.menu=false;closeSheet();render();try{history.pushState(navState(),"")}catch(_){}return}
+  const st=e.state;if(!st)return;
+  fromPop=true;S.ctab=st.c;S.turnoId=st.t;if(st.v!==S.view)go(st.v);else render(true);fromPop=false;
+});
 function render(top){
   const y=sc.scrollTop;
   if(!SIGNED){sc.innerHTML=vOut();$("#nav").hidden=true;$("#fab").hidden=true;renderClub();return}
-  sc.innerHTML=({inicio:vInicio,turnos:vTurnos,semana:vSemana,avisos:vAvisos,nivel:vNivel,turno:vTurno,organizar:vOrganizar})[S.view]();
-  $("#nav").hidden=["turno","organizar"].includes(S.view);
+  sc.innerHTML=({encuesta:vEncuesta,config:vConfig,inicio:vInicio,turnos:vTurnos,semana:vSemana,avisos:vAvisos,nivel:vNivel,turno:vTurno,organizar:vOrganizar})[S.view]();
+  $("#nav").hidden=["turno","organizar","config","encuesta"].includes(S.view);
   $("#fab").hidden=S.view!=="turnos";
   $("#nav").innerHTML=nav();
   sc.scrollTop=top?0:y;
   renderClub();
+  renderSide();
   queueSave();
+}
+function renderSide(){
+  if(!PRESENT)return;
+  const cur=MODE==="club"?clubAcc().id:CURU;
+  $("#sideAcc").innerHTML=ACCOUNTS.map(a=>`<button class="acc" data-a="acc" data-id="${a.id}" aria-pressed="${a.id===cur&&SIGNED}"><span class="av ${a.club?"app":"me"}">${esc(ini(a.name))}</span><span class="grow"><span class="tt">${esc(a.name)}</span><span class="sub">${a.sub}</span></span></button>`).join("");
 }
 
 /* Mostrador del club (Club Tacurú) */
@@ -525,13 +694,13 @@ function renderClub(){
   const w=$(".wrap");w.classList.toggle("clubmode",MODE==="club");document.body.classList.toggle("clubmode",MODE==="club");
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===MODE));
   const el=$("#clubp");el.hidden=MODE!=="club";if(MODE!=="club")return;
-  const pend=S.debts.filter(d=>d.st==="pend").length;
-  el.innerHTML=`<div class="between" style="align-items:center;flex-wrap:wrap"><div><p class="eyebrow">Mostrador · martes 1 de diciembre</p><h1>Club Tacurú</h1></div><div class="row" style="gap:12px"><span class="small mut">3 canchas · adherido a Padel Balance</span>${meBtn()}</div></div>
+  const pend=ofClub(S.debts).filter(d=>d.st==="pend").length;
+  el.innerHTML=`<div class="between" style="align-items:center;flex-wrap:wrap"><div><p class="eyebrow">Mostrador · martes 1 de diciembre</p><h1>${CL[CV].n}</h1></div><div class="row" style="gap:12px"><span class="small mut">3 canchas · adherido a Padel Balance</span>${meBtn()}</div></div>
    ${S.menu?`<div class="clubmenu" role="dialog" aria-label="Tu cuenta">${menuHTML()}</div>`:""}
    <div class="seg tabs4" role="tablist">
     <button role="tab" aria-selected="${S.ctab==="canchas"}" data-a="ctab" data-id="canchas">Canchas</button>
     <button role="tab" aria-selected="${S.ctab==="precios"}" data-a="ctab" data-id="precios">Precios</button>
-    <button role="tab" aria-selected="${S.ctab==="fijos"}" data-a="ctab" data-id="fijos">Turnos fijos (${S.fijos.length})</button>
+    <button role="tab" aria-selected="${S.ctab==="fijos"}" data-a="ctab" data-id="fijos">Turnos fijos (${ofClub(S.fijos).length})</button>
     <button role="tab" aria-selected="${S.ctab==="turnos"}" data-a="ctab" data-id="turnos">Turnos de la app</button>
     <button role="tab" aria-selected="${S.ctab==="cobros"}" data-a="ctab" data-id="cobros">Cobros pendientes${pend?` (${pend})`:""}</button>
     <button role="tab" aria-selected="${S.ctab==="stats"}" data-a="ctab" data-id="stats">Estadísticas</button>
@@ -539,7 +708,7 @@ function renderClub(){
    ${({turnos:cTurnos,canchas:cCanchas,precios:cPrecios,fijos:cFijos,cobros:cCobros,stats:cStats})[S.ctab]()}`;
 }
 function cTurnos(){
-  const L=S.turnos.filter(t=>t.club==="tac"&&t.ppl.length).sort((a,b)=>a.h-b.h);
+  const L=S.turnos.filter(t=>t.club===CV&&t.ppl.length).sort((a,b)=>a.h-b.h);
   const res=L.reduce((a,t)=>a+t.ppl.filter(p=>p.paleta).length,0);
   return `<p class="small mut">Cuando alguien se acerca a pagar, marcalo como cobrado: eso registra su asistencia y le suma el partido en este club. Nadie paga en la app.</p>
    <p class="small">Paletas para prestar: <b>${6-res} de 6</b> disponibles${res?`, ${res} reservada${res>1?"s":""} para turnos de Padel Balance`:""}.</p>
@@ -577,18 +746,22 @@ function cCanchas(){
      <b style="font-size:16px">${dayInfo(S.gdate).day}</b>
     </div>
     ${[dayInfo(S.gdate)].map(d=>`<div class="tbl"><table class="grid"><thead><tr><th>${d.day}</th><th>Cancha 1</th><th>Cancha 2</th><th>Cancha 3</th></tr></thead><tbody>
-     ${HRS.map(([a,b])=>`<tr><td style="white-space:nowrap"><b>${a}</b><br><span class="mut">a ${b}</span></td>${[1,2,3].map(c=>cell(S.grid.find(g=>g.key===`tac|${d.k}|${a}|${c}`))).join("")}</tr>`).join("")}
+     ${HRS.map(([a,b])=>`<tr><td style="white-space:nowrap"><b>${a}</b><br><span class="mut">a ${b}</span></td>${[1,2,3].map(c=>cell(S.grid.find(g=>g.key===`${CV}|${d.k}|${a}|${c}`))).join("")}</tr>`).join("")}
     </tbody></table></div>`).join("")}</section>`;
 }
 /* Estadísticas del club (noviembre, datos de ejemplo): uso de la app, fidelización y quiénes vienen sin la app */
-const STATS={mes:"noviembre",app:{nuevo:31,habitual:22,casa:11},sinApp:47,nuevosMes:12,volvieron:70,
+const STATS_BY={tac:{mes:"noviembre",app:{nuevo:31,habitual:22,casa:11},sinApp:47,nuevosMes:12,volvieron:70,
  turnosApp:38,horasBaja:58,horasAlta:18,ingresos:2964000,
  sin:[{n:"Pablo Ríos",v:6,con:["Lu Ortiz","Martín Díaz"]},{n:"Caro Gómez",v:5,con:["Sofi Benítez"]},{n:"Santi Paz",v:3,con:["Lu Ortiz","Abril Sosa"]},{n:"Leo Acosta",v:2,con:["Juan Pérez"]}],
- grupos:[{g:"Los del jueves (Marcos Díaz)",p:4},{g:"Oficina Sur",p:4},{g:"Las Ruiz",p:4}]};
+ grupos:[{g:"Los del jueves (Marcos Díaz)",p:4},{g:"Oficina Sur",p:4},{g:"Las Ruiz",p:4}]},
+ cos:{mes:"noviembre",app:{nuevo:24,habitual:9,casa:4},sinApp:52,nuevosMes:15,volvieron:61,
+ turnosApp:21,horasBaja:36,horasAlta:6,ingresos:1386000,
+ sin:[{n:"Leo Acosta",v:5,con:["Juan Pérez","Ana Villalba"]},{n:"Santi Paz",v:4,con:["Lu Ortiz","Abril Sosa"]},{n:"Marce Ruiz",v:2,con:["Cami Ruiz"]}]}};
 function cStats(){
+  const STATS=STATS_BY[CV];
   const A=STATS.app,app=A.nuevo+A.habitual+A.casa,tot=app+STATS.sinApp,fid=A.habitual+A.casa,pct=(a,b)=>Math.round(a/b*100);
   const bar=(parts,label)=>`<div class="stack" role="img" aria-label="${label}" style="height:14px;margin-top:10px">${parts.map(([v,c])=>`<i style="width:${v}%;background:${c}"></i>`).join("")}</div>`;
-  return `<p class="small mut">Datos de ${STATS.mes} en Club Tacurú. Cuentan todas las personas que jugaron acá, con o sin la app.</p>
+  return `<p class="small mut">Datos de ${STATS.mes} en ${CL[CV].n}. Cuentan todas las personas que jugaron acá, con o sin la app.</p>
    <section class="ct"><h3>Quiénes usan la app</h3>
     <p style="font-size:17px">Jugaron <strong>${tot} personas</strong>: <strong>${app} con la app</strong> (${pct(app,tot)}%) y ${STATS.sinApp} sin la app.</p>
     ${bar([[pct(app,tot),"var(--salvia)"],[100-pct(app,tot),"var(--noapp)"]],`${app} con la app y ${STATS.sinApp} sin la app`)}
@@ -606,37 +779,39 @@ function cStats(){
     </tbody></table></div>
    </section>
    <section class="ct"><h3>Turnos fijos que aún no usan la app</h3>
-    <p class="small mut">${S.fijos.length?`${S.fijos.length} grupo${S.fijos.length>1?"s reservan":" reserva"} todas las semanas por teléfono, unas ${S.fijos.length*4} personas. Si pasan su turno fijo a la app, el club deja de anotarlos a mano y ellos suman partidos para sus beneficios.`:"No hay turnos fijos cargados."}</p>
-    ${S.fijos.map(f=>{const sent=(S.fInvited||[]).includes(f.id);return `<div class="fijo-row"><div class="grow"><b>${esc(f.grupo)}</b><br><span class="small mut">Todos los ${f.dia.toLowerCase()} a las ${f.ini} · Cancha ${f.cancha}</span></div>${sent?'<span class="chip">Invitación enviada</span>':`<button class="btn line" data-a="finv" data-id="${f.id}">Invitar a pasarlo a la app</button>`}</div>`}).join("")}
+    <p class="small mut">${ofClub(S.fijos).length?`${ofClub(S.fijos).length} grupo${ofClub(S.fijos).length>1?"s reservan":" reserva"} todas las semanas por teléfono, unas ${ofClub(S.fijos).length*4} personas. Si pasan su turno fijo a la app, el club deja de anotarlos a mano y ellos suman partidos para sus beneficios.`:"No hay turnos fijos cargados."}</p>
+    ${ofClub(S.fijos).map(f=>{const sent=(S.fInvited||[]).includes(f.id);return `<div class="fijo-row"><div class="grow"><b>${esc(f.grupo)}</b><br><span class="small mut">Todos los ${f.dia.toLowerCase()} a las ${f.ini} · Cancha ${f.cancha}</span></div>${sent?'<span class="chip">Invitación enviada</span>':`<button class="btn line" data-a="finv" data-id="${f.id}">Invitar a pasarlo a la app</button>`}</div>`}).join("")}
    </section>`;
 }
 /* Precios: cada cambio queda registrado con quién lo cargó, cuándo y desde qué fecha rige */
-const STAFF=["Laura Méndez (encargada)","Diego Paz (recepción)"];
+const STAFF_BY={tac:["Laura Méndez (encargada)","Diego Paz (recepción)"],cos:["Marina Gil (encargada)","Tomás Vera (recepción)"]};
 const PRICES0=()=>[
- {id:"p1",at:"1 jul 2026 · 10:12",from:"2026-07-01",who:"Laura Méndez (encargada)",baja:32000,alta:54000},
- {id:"p2",at:"28 sep 2026 · 17:40",from:"2026-10-01",who:"Laura Méndez (encargada)",baja:36000,alta:60000}
+ {id:"p1",club:"tac",at:"1 jul 2026 · 10:12",from:"2026-07-01",who:"Laura Méndez (encargada)",baja:32000,alta:54000},
+ {id:"p2",club:"tac",at:"28 sep 2026 · 17:40",from:"2026-10-01",who:"Laura Méndez (encargada)",baja:36000,alta:60000},
+ {id:"p3",club:"cos",at:"3 ago 2026 · 11:05",from:"2026-08-04",who:"Marina Gil (encargada)",baja:30000,alta:50000},
+ {id:"p4",club:"cos",at:"30 sep 2026 · 09:20",from:"2026-10-01",who:"Marina Gil (encargada)",baja:33000,alta:54000}
 ];
 const longDate=iso=>{const d=new Date(iso+"T12:00:00");return `${d.getDate()} de ${MONTHS[d.getMonth()]}${d.getFullYear()!==2026?" de "+d.getFullYear():""}`};
-function priceState(p){const cur=S.prices.filter(x=>x.from<=TODAY).reduce((b,x)=>!b||x.from>=b.from?x:b,null);return p.from>TODAY?"Programado":p===cur?"Vigente":"Anterior"}
+function priceState(p){const cur=S.prices.filter(x=>(x.club||"tac")===(p.club||"tac")&&x.from<=TODAY).reduce((b,x)=>!b||x.from>=b.from?x:b,null);return p.from>TODAY?"Programado":p===cur?"Vigente":"Anterior"}
 function cPrecios(){
-  const cur=S.prices.find(p=>priceState(p)==="Vigente"),next=S.prices.filter(p=>priceState(p)==="Programado").sort((a,b)=>a.from<b.from?-1:1)[0];
+  const PL=ofClub(S.prices),cur=PL.find(p=>priceState(p)==="Vigente"),next=PL.filter(p=>priceState(p)==="Programado").sort((a,b)=>a.from<b.from?-1:1)[0];
   const chip={Vigente:'<span class="chip">Vigente</span>',Programado:'<span class="chip t">Programado</span>',Anterior:'<span class="chip g">Anterior</span>'};
   return `<p class="small mut">El precio es por turno de 2 horas. En la app, cada jugador ve su parte: el turno dividido entre 4 o 6, con sus beneficios aplicados.</p>
    <section class="ct"><h3>Precio actual</h3>
-    <div class="price"><span>Baja demanda <span class="small mut">· 08 a 18 h y 22 a 24 h</span></span><b class="v">${ars(CL.tac.baja)}</b></div>
-    <div class="price"><span>Alta demanda <span class="small mut">· 18 a 22 h</span></span><b class="v">${ars(CL.tac.alta)}</b></div>
+    <div class="price"><span>Baja demanda <span class="small mut">· 08 a 18 h y 22 a 24 h</span></span><b class="v">${ars(CL[CV].baja)}</b></div>
+    <div class="price"><span>Alta demanda <span class="small mut">· 18 a 22 h</span></span><b class="v">${ars(CL[CV].alta)}</b></div>
     <p class="small mut">Vigente desde el ${longDate(cur.from)}. Lo cargó ${esc(cur.who)} el ${cur.at.split(" · ")[0]}.${next?` Hay un cambio programado para el ${longDate(next.from)}.`:""}</p></section>
    <section class="ct"><h3>Cargar un cambio de precio</h3>
     <form class="fform" data-form="price">
-     <label for="pr-baja">Baja demanda<input id="pr-baja" class="field" type="number" min="1000" step="500" inputmode="numeric" value="${CL.tac.baja}"></label>
-     <label for="pr-alta">Alta demanda<input id="pr-alta" class="field" type="number" min="1000" step="500" inputmode="numeric" value="${CL.tac.alta}"></label>
+     <label for="pr-baja">Baja demanda<input id="pr-baja" class="field" type="number" min="1000" step="500" inputmode="numeric" value="${CL[CV].baja}"></label>
+     <label for="pr-alta">Alta demanda<input id="pr-alta" class="field" type="number" min="1000" step="500" inputmode="numeric" value="${CL[CV].alta}"></label>
      <label for="pr-desde">Vigente desde<input id="pr-desde" class="field" type="date" min="${TODAY}" value="${TODAY}"></label>
-     <label for="pr-who">Quién lo carga<select id="pr-who" class="field">${STAFF.map(s=>`<option>${s}</option>`).join("")}</select></label>
+     <label for="pr-who">Quién lo carga<select id="pr-who" class="field">${STAFF_BY[CV].map(s=>`<option>${s}</option>`).join("")}</select></label>
      <button class="btn" type="submit">Guardar cambio</button>
     </form><p class="small" id="prErr" role="alert" style="color:var(--terra-x)"></p></section>
    <section class="ct"><h3>Historial de cambios</h3>
     <div class="tbl"><table class="rows"><thead><tr><th>Cargado</th><th>Quién</th><th>Vigente desde</th><th class="num">Baja</th><th class="num">Alta</th><th>Estado</th></tr></thead><tbody>
-    ${[...S.prices].reverse().map(p=>`<tr><td>${p.at}</td><td>${esc(p.who)}</td><td>${longDate(p.from)}</td><td class="num">${ars(p.baja)}</td><td class="num">${ars(p.alta)}</td><td>${chip[priceState(p)]}</td></tr>`).join("")}
+    ${[...ofClub(S.prices)].reverse().map(p=>`<tr><td>${p.at}</td><td>${esc(p.who)}</td><td>${longDate(p.from)}</td><td class="num">${ars(p.baja)}</td><td class="num">${ars(p.alta)}</td><td>${chip[priceState(p)]}</td></tr>`).join("")}
     </tbody></table></div></section>`;
 }
 function cFijos(){
@@ -659,12 +834,12 @@ function cFijos(){
      <label for="fd-new">Día${sel("fd-new",D,"Martes")}</label><label for="fh-new">Horario${sel("fh-new",H,"20:00")}</label><label for="fc-new">Cancha${sel("fc-new",C,1)}</label>
      <button class="btn" type="submit">Cargar</button>
     </form><p class="small" id="ferr" role="alert" style="color:var(--terra-x)"></p></section>
-   <section class="ct"><h3>Turnos fijos del club</h3>${S.fijos.length?S.fijos.map(row).join(""):'<p class="mut">No hay turnos fijos cargados.</p>'}</section>`;
+   <section class="ct"><h3>Turnos fijos del club</h3>${ofClub(S.fijos).length?ofClub(S.fijos).map(row).join(""):'<p class="mut">No hay turnos fijos cargados.</p>'}</section>`;
 }
 // Devuelve el problema si el turno fijo choca con otro fijo o con un turno de Padel Balance ya armado.
 function fijoClash(f,skipId){
-  if(S.fijos.some(x=>x.id!==skipId&&x.dia===f.dia&&x.ini===f.ini&&x.cancha===f.cancha))return "Ya hay un turno fijo en esa cancha, ese día y horario.";
-  const g=S.grid.find(x=>x.wd===f.dia&&x.ini===f.ini&&x.cancha===f.cancha&&x.st==="cq");
+  if(ofClub(S.fijos).some(x=>x.id!==skipId&&x.dia===f.dia&&x.ini===f.ini&&x.cancha===f.cancha))return "Ya hay un turno fijo en esa cancha, ese día y horario.";
+  const g=S.grid.find(x=>x.club===CV&&x.wd===f.dia&&x.ini===f.ini&&x.cancha===f.cancha&&x.st==="cq");
   if(g)return `El ${g.day} a las ${g.ini} la cancha ${g.cancha} tiene un turno de Padel Balance. Elegí otra cancha o cargalo desde la semana que viene.`;
   return "";
 }
@@ -673,8 +848,8 @@ function readFijo(k){return {grupo:$("#fg-"+k).value.trim(),dia:$("#fd-"+k).valu
 function cCobros(){
   const lbl={pend:'<span class="chip t">Pendiente</span>',paid:'<span class="chip">Pagó</span>',pen:'<span class="chip g">Sin pagar · prioridad suspendida</span>'};
   return `<p class="small mut">Cancelaciones con menos de 24 h. La persona le abona al club el 50% de su parte, en persona o por transferencia, o consigue quien la reemplace. Si no paga en 7 días, pierde la prioridad para reservar en sus siguientes 10 turnos, en todos los clubes de Padel Balance.</p>
-   ${S.debts.length?`<section class="ct"><div class="tbl"><table class="rows"><thead><tr><th>Quién</th><th>Turno cancelado</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
-    ${S.debts.map(d=>`<tr><td><b>${esc(d.who)}</b></td><td>${d.turno}</td><td class="num">${ars(d.amt)}</td><td>${lbl[d.st]}</td>
+   ${ofClub(S.debts).length?`<section class="ct"><div class="tbl"><table class="rows"><thead><tr><th>Quién</th><th>Turno cancelado</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${ofClub(S.debts).map(d=>`<tr><td><b>${esc(d.who)}</b></td><td>${d.turno}</td><td class="num">${ars(d.amt)}</td><td>${lbl[d.st]}</td>
      <td>${d.st==="pend"?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn line" data-a="dpaid" data-id="${d.id}">Ya pagó</button><button class="btn ghost" data-a="dpen" data-id="${d.id}">Simular 7 días sin pagar</button></div>`:""}</td></tr>`).join("")}
    </tbody></table></div></section>`:`<p class="mut">No hay cobros pendientes.</p>`}`;
 }
@@ -687,13 +862,43 @@ const ICON={
 };
 const svg=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${p}</svg>`;
 function nav(){
-  const un=S.av.filter(a=>a.un).length;
+  const un=S.av.filter(a=>a.un&&avVisible(a)).length;
   return [["inicio","Inicio"],["turnos","Turnos"],["semana","Mi semana"],["nivel","Nivel"]].map(([k,l])=>
     `<button data-a="tab" data-id="${k}" ${S.back===k?'aria-current="page"':""} ${k==="avisos"&&un?`aria-label="Avisos, ${un} sin leer"`:""}><span class="pill">${svg(ICON[k])}</span>${k==="avisos"&&un?`<span class="badge" aria-hidden="true">${un}</span>`:""}${l}</button>`).join("");
 }
+/* Configuración: horarios libres, a mano o desde Google Calendar (simulado) */
+function vConfig(){
+  // Se edita un borrador; la base se actualiza recién con "Guardar selección".
+  if(!S.hdraft)S.hdraft=JSON.parse(JSON.stringify(S.horarios));
+  const h=S.hdraft,cal=h.src==="cal",same=JSON.stringify(h)===JSON.stringify(S.horarios);
+  if(!h.days)h.days=HOR0().days;
+  const dis=cal?"disabled":"",hh=f=>f.slice(0,2);
+  // Grilla semanal: una columna por día y una fila por turno de 2 h. Los encabezados marcan o desmarcan toda la fila o columna.
+  const grid=`<div class="wgrid" role="group" aria-label="Horarios libres por día y franja">
+    <span></span>${WD.map(d=>`<button class="wh" ${dis} data-a="hday" data-id="${d}" aria-label="Marcar o desmarcar todo el ${d.toLowerCase()}">${d.slice(0,2)}</button>`).join("")}
+    ${FRANJAS.map(f=>{const fin=HRS.find(x=>x[0]===f)[1];return `<button class="wf" ${dis} data-a="hrow" data-id="${f}" aria-label="Marcar o desmarcar ${hh(f)} a ${hh(fin)} h todos los días">${hh(f)}–${hh(fin)}</button>`+WD.map(d=>{const on=h.days[d].includes(f);return `<button class="wc" aria-pressed="${on}" ${dis} data-a="hslot" data-id="${d}|${f}" aria-label="${d} de ${hh(f)} a ${hh(fin)} h: ${on?"libre":"ocupado"}"></button>`}).join("")}).join("")}
+   </div>
+   <div class="legend"><span><span class="sw" style="background:var(--salvia)"></span>Libre para jugar</span><span><span class="sw" style="background:var(--card);border:1px solid var(--line2)"></span>Ocupado</span></div>`;
+  return `<div class="pad tight cfg">
+   ${backBtn("Volver")}
+   <div><h1 class="t">Configuración</h1><p class="mut small" style="margin-top:4px">Tus horarios libres para jugar: te mostramos turnos y canchas solo en estos horarios.</p></div>
+   <div class="seg" role="group" aria-label="Cómo cargar tus horarios">
+    <button aria-pressed="${cal}" data-a="hsrc" data-id="cal">Google Calendar</button>
+    <button aria-pressed="${!cal}" data-a="hsrc" data-id="manual">Cargar a mano</button>
+   </div>
+   ${cal?(h.cal?`<section class="note"><p><b>Conectado a ${esc(h.cal)}</b>. En tu calendario de las próximas 2 semanas encontramos trabajo de lunes a viernes de 10 a 18 h, así que te quedan libres las franjas marcadas abajo.</p>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn line" data-a="calsync">Volver a leer el calendario</button><button class="btn ghost" data-a="calno">Desconectar</button></div></section>`
+     :`<section class="ct"><p>Conectá tu Google Calendar y armamos tus horarios libres solos. Solo leemos si estás libre u ocupada: nunca vemos el detalle de tus eventos.</p>
+      <button class="btn full" style="margin-top:12px" data-a="calconn">Conectar Google Calendar</button></section>`)
+    :`<p class="small mut">Tocá las franjas en las que podés jugar.</p>`}
+   ${!cal||h.cal?grid:""}
+   <div class="savebar">${same?"":`<p class="xs mut" style="margin-bottom:6px">Tenés cambios sin guardar. Si salís de esta pantalla, se descartan.</p>`}
+    <button class="btn full" data-a="hsave" ${same?"disabled":""}>Guardar selección</button></div>
+  </div>`;
+}
 const backBtn=lbl=>`<div class="between" style="align-items:center"><button class="back" data-a="back">${svg('<path d="M15 6l-6 6 6 6"/>',20)}${lbl}</button>${meBtn()}</div>`;
 const meBtn=()=>{const a=CUR();return `<div class="row" style="gap:4px;flex:none">${MODE==="club"?"":bellBtn()}<button class="av me hdr-av" data-a="menu" aria-haspopup="dialog" aria-label="Tu cuenta: ${esc(a.name)}">${esc(ini(a.name))}</button></div>`};
-const bellBtn=()=>{const un=S.av.filter(x=>x.un).length;return `<button class="bell" data-a="tab" data-id="avisos" aria-label="Avisos${un?`, ${un} sin leer`:""}" ${S.view==="avisos"?'aria-current="page"':""}>${svg(ICON.avisos)}${un?`<span class="badge" aria-hidden="true">${un}</span>`:""}</button>`};
+const bellBtn=()=>{const un=S.av.filter(x=>x.un&&avVisible(x)).length;return `<button class="bell" data-a="tab" data-id="avisos" aria-label="Avisos${un?`, ${un} sin leer`:""}" ${S.view==="avisos"?'aria-current="page"':""}>${svg(ICON.avisos)}${un?`<span class="badge" aria-hidden="true">${un}</span>`:""}</button>`};
 const avatar=(x,cls="")=>isMe(x)?`<span class="av me ${cls}">${esc(ini(ME()))}</span>`:`<span class="av ${x.uid||x.app?"app":"noapp"} ${cls}" title="${esc(pname(x))}">${esc(ini(pname(x)))}</span>`;
 
 /* Inicio */
@@ -711,7 +916,7 @@ function vInicio(){
     </section>`;
   }else hero=`<section class="hero"><p class="lbl">Tu próximo turno</p><p style="margin:8px 0 14px;font-size:16px">No tenés turnos esta semana. Hay canchas libres en tus horarios.</p><button class="btn full" data-a="tab" data-id="turnos">Buscar un turno</button></section>`;
   const tip=TIPS[S.tipI%TIPS.length],done=S.today;
-  const sug=S.turnos.filter(x=>!isIn(x)&&free(x)>0&&!blocked(x)).sort((a,b)=>(a.dem===b.dem?0:a.dem==="baja"?-1:1)||a.h-b.h).slice(0,2);
+  const sug=S.turnos.filter(x=>!isIn(x)&&free(x)>0&&!blocked(x)&&turnoFits(x)).sort((a,b)=>(a.dem===b.dem?0:a.dem==="baja"?-1:1)||a.h-b.h).slice(0,2);
   return `<div class="pad">
    <div class="between" style="align-items:flex-start"><div><p class="eyebrow">Martes 1 de diciembre</p><h1 class="t" style="margin-top:2px">Hola, ${esc(first(ME()))}</h1></div>
     ${meBtn()}</div>
@@ -746,7 +951,7 @@ function debtBlock(){
 /* Turnos */
 function vTurnos(){
   const mine=S.turnos.filter(isIn).sort((a,b)=>a.h-b.h);
-  const list=(S.seg==="libres"?S.turnos.filter(t=>!isIn(t)):mine).sort((a,b)=>a.h-b.h);
+  const list=(S.seg==="libres"?S.turnos.filter(t=>!isIn(t)&&turnoFits(t)):mine).sort((a,b)=>a.h-b.h);
   const groups=[];list.forEach(t=>{let g=groups.find(x=>x.d===t.day);if(!g)groups.push(g={d:t.day,l:[]});g.l.push(t)});
   return `<div class="pad tight">
    <div class="between" style="align-items:center"><h1 class="t">Turnos</h1>${meBtn()}</div>
@@ -765,7 +970,7 @@ function vTurnos(){
       ${gratis?`<span class="good">Si entrás, son ${nn} nuevos: tu parte sale gratis</span>`:""}
      </span></button>`}).join("")}</div>`).join("")
    :`<p class="mut">${S.seg==="mios"?"Todavía no te sumaste a ningún turno.":"No quedan turnos libres en tus horarios."}</p>`}
-   ${S.seg==="libres"?`<p class="small mut">Te mostramos solo los turnos que coinciden con tu calendario.</p>`:""}
+   ${S.seg==="libres"?`<p class="small mut">Te mostramos solo los turnos en tus horarios libres. <button class="link" style="font-size:14px;min-height:0" data-a="config">Cambiar horarios</button></p>`:""}
    <div style="height:56px" aria-hidden="true"></div>
   </div>`;
 }
@@ -907,9 +1112,50 @@ function vHist(){
     <div class="price"><span>Mejor mes</span><span class="v"><b>${MES[H.ml[best]]||H.ml[best]}</b>, ${H.mmin[best]} min</span></div>
     <div class="price"><span>Racha más larga</span><span class="v"><b>${H.bestRacha}</b> semanas</span></div>
     <div class="price"><span>Consejos para moverte que seguiste</span><span class="v"><b>${H.tips+S.today}</b></span></div>
-    ${avg?`<div class="price"><span>Ánimo promedio después de jugar</span><span class="v"><b>${avg.toFixed(1).replace(".",",")}</b>, ${MOODS[Math.round(avg)-1].toLowerCase()}</span></div>`:""}
+    ${(S.wb||[]).length?`<div class="price"><span>Emoción más frecuente después de jugar</span><span class="v"><b>${topEmo(S.wb).name}</b>, ${topEmo(S.wb).n} de ${S.wb.length} turnos</span></div>`:""}
    </section>
    <p class="small mut">El mes en curso se muestra en verde claro y se completa a medida que pasan los días.</p>
+  </div>`;
+}
+// Promedio de las últimas 5 respuestas en cada dimensión, de 1 a 5, y cuántas veces volvería con el grupo.
+const topEmo=L=>{const c=EMOS.map((_,i)=>L.filter(x=>x.emo===i+1).length),m=Math.max(...c);return {name:EMOS[c.indexOf(m)],n:m}};
+function wbSection(){
+  const L=(S.wb||[]).slice(-5);if(!L.length)return "";
+  const dims=SURVEY.filter(q=>q.dim&&!q.cat).map(q=>{const avg=L.reduce((a,x)=>a+x[q.k],0)/L.length;return {q,avg,last:L[L.length-1][q.k]}});
+  const best=dims.reduce((a,b)=>b.avg>a.avg?b:a),low=dims.reduce((a,b)=>b.avg<a.avg?b:a),vol=L.filter(x=>x.volver).length;
+  const tip={cuerpo:"Probá los estiramientos de Moverte hoy antes y después de jugar.",grupo:"Probá repetir con la gente con la que más cómoda te sentiste.",desc:"Elegí turnos fuera del horario laboral y dejá el celular en el bolso durante el partido."}[low.q.k];
+  const f=v=>v.toFixed(1).replace(".",",");
+  return `<section>
+    <h2 class="s" style="margin-bottom:4px">Tu bienestar después de jugar</h2>
+    <p class="small mut" style="margin-bottom:6px">Lo que respondiste al terminar tus últimos ${L.length} turnos.</p>
+    <p style="margin:4px 0 6px">Te dejaron sobre todo <strong>${topEmo(L).name.toLowerCase()}</strong>.</p>
+    <div class="chips" style="margin:0 0 8px" role="img" aria-label="Emociones: ${EMOS.map((e,i)=>`${e} ${L.filter(x=>x.emo===i+1).length}`).join(", ")}">${EMOS.map((e,i)=>{const n=L.filter(x=>x.emo===i+1).length;return n?`<span class="chip${i>=3?" g":""}">${e} ${n}</span>`:""}).join("")}</div>
+    <p class="xs mut" style="margin-bottom:2px">Promedio de 1 a 5:</p>
+    ${dims.map(d=>`<div class="wbrow"><span class="wbl">${d.q.dim}</span><span class="wbbar" role="img" aria-label="${d.q.dim}: ${f(d.avg)} de 5"><i style="width:${d.avg/5*100}%"></i></span><b class="wbv">${f(d.avg)}</b><span class="xs mut wbw">${optTxt(d.q,d.last)}</span></div>`).join("")}
+    <p style="margin-top:10px">Lo que más te suma es <strong>${best.q.dim.toLowerCase()}</strong> (${f(best.avg)}). Lo más bajo, <strong>${low.q.dim.toLowerCase()}</strong> (${f(low.avg)}): ${tip}</p>
+    <p class="small mut" style="margin-top:6px">Volverías a jugar con el mismo grupo en ${vol} de ${L.length} turnos.</p>
+   </section>`;
+}
+/* Encuesta de bienestar: una pregunta por pantalla, con avance y botones al alcance del pulgar */
+function vEncuesta(){
+  const av=S.av.find(x=>x.id===S.svAv);if(!av)return vAvisos();
+  const d=(S.survey||{})[av.id]||{},n=SURVEY.length,st=S.svStep;
+  if(st>=n){const r=av.ans||d;return `<div class="pad">
+    <div class="svdone"><span class="svcheck" aria-hidden="true">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',30)}</span>
+     <h1 class="t" style="font-size:26px">Gracias</h1><p class="mut">Tus respuestas ya están en Mi semana. Con varias, te mostramos qué te suma más después de jugar.</p></div>
+    <section>${SURVEY.map(q=>`<div class="price"><span>${q.dim||"Volverías con el grupo"}</span><b class="v">${optTxt(q,r[q.k])}</b></div>`).join("")}</section>
+    <div style="display:grid;gap:8px"><button class="btn full" data-a="tab" data-id="semana">Ver mi semana</button><button class="btn ghost full" data-a="tab" data-id="avisos">Volver a avisos</button></div></div>`}
+  const q=SURVEY[st],cur=d[q.k];
+  return `<div class="pad tight sv-screen">
+   <div class="between" style="align-items:center"><button class="back" data-a="svclose">${svg('<path d="M6 6l12 12M18 6L6 18"/>',20)}Cerrar</button><span class="small mut">${CL[av.club||"tac"].n}</span></div>
+   <div><p class="small mut" id="svprog">Pregunta ${st+1} de ${n}</p>
+    <div class="progress" style="margin-top:8px" role="progressbar" aria-labelledby="svprog" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st+1}"><i style="width:${(st+1)/n*100}%"></i></div></div>
+   <h1 class="t svq" id="svq">${q.q}</h1>
+   <div class="svopts" role="radiogroup" aria-labelledby="svq">${q.o.map((o,i)=>{const v=optVal(q,i);return `<button class="svopt" role="radio" aria-checked="${cur===v}" data-a="sv" data-id="${q.k}|${v}" data-av="${av.id}"><span class="rd" aria-hidden="true"></span>${o}</button>`}).join("")}</div>
+   <div class="svbar">
+    ${st>0?`<button class="btn line" data-a="svprev">Anterior</button>`:"<span></span>"}
+    ${st<n-1?`<button class="btn" data-a="svnext" ${cur==null?"disabled":""}>Siguiente</button>`:`<button class="btn" data-a="svsend" data-av="${av.id}" ${SURVEY.every(x=>d[x.k]!=null)?"":"disabled"}>Enviar</button>`}
+   </div>
   </div>`;
 }
 function vSemana(){
@@ -934,12 +1180,7 @@ function vSemana(){
     <div class="cells" role="img" aria-label="Últimas 6 semanas, todas con partido desde hace ${Math.min(r,6)}">${Array.from({length:6},(_,i)=>`<i class="${i>=6-Math.min(r,6)?"on":""}"></i>`).join("")}</div>
     <p style="font-size:15px;line-height:1.4"><strong>${r} semanas seguidas</strong> jugando al menos un partido. Si una semana no podés, la racha se pausa: no se pierde.</p>
    </section>
-   <section>
-    <h2 class="s" style="margin-bottom:4px">Cómo te sentiste después de jugar</h2>
-    <p class="small mut" style="margin-bottom:10px">Lo que marcaste al terminar cada turno, de 1 (agotada) a 5 (con energía).</p>
-    <div class="moods" role="img" aria-label="Ánimo después de jugar: ${m.map(x=>x[1]+" "+MOODS[x[0]-1].toLowerCase()).join(", ")}">${m.map(x=>`<div><span style="font-size:15px;font-weight:600">${x[0]}</span><span class="col"><i style="height:${x[0]/5*100}%"></i></span><span class="w">${MOODS[x[0]-1]}</span><span class="xs mut">${x[1]}</span></div>`).join("")}</div>
-    <p style="margin-top:10px">El ${lastM[1]} marcaste <strong>${MOODS[lastM[0]-1].toLowerCase()}</strong>. Los turnos de la mañana son los que mejor te caen.</p>
-   </section>
+   ${wbSection()}
    <section>
     <h2 class="s">Con quién te moviste</h2>
     <p style="margin:4px 0 12px">Jugaste con <strong>${S.p.group.length} personas</strong> esta semana. ${S.p.groupNote}</p>
@@ -1015,7 +1256,11 @@ function nivelPadel(){
 }
 
 /* Avisos */
+// Avisos de un turno que ya no existe (el club lo cerró o se borró) no se muestran: sin esto la lista entera dejaba de abrir.
+const AV_TURNO={join:1,padr:2,inv:5};
+const avVisible=a=>!(a.id in AV_TURNO)||S.turnos.some(t=>t.id===AV_TURNO[a.id]);
 function avisoHTML(a){
+  if(!avVisible(a))return "";
   const t1=S.turnos.find(t=>t.id===1),t5=S.turnos.find(t=>t.id===5),t2=S.turnos.find(t=>t.id===2);
   let h,b,extra="";
   const k=a.k||a.id,d=a.ref&&S.debts.find(x=>x.id===a.ref);
@@ -1024,8 +1269,8 @@ function avisoHTML(a){
   else if(k==="pen"){h="Perdiste la prioridad por 10 turnos";b=`No se abonaron los ${ars(d.amt)} de la cancelación del ${d.turno}. En tus próximos 10 turnos vas a ver los nuevos después del resto.`}
   else if(k==="repl"){h=`${first(a.who)} tomó tu lugar`;b=`Turno del ${a.dd} a las ${a.ini}. No tenés que abonar nada.`}
   else if(k==="mood"){h=`¿Cómo te fue en ${CL[a.club||"tac"].n}?`;
-    if(a.ans){b=`Anotado: ${MOODS[a.ans-1].toLowerCase()}. Lo ves en tu semana.`;extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
-    else{b="Terminó tu turno. Contanos cómo te sentiste, tarda 5 segundos.";extra=`<div class="moodbtns" role="group" aria-label="Cómo te sentiste, de 1 a 5">${MOODS.map((m,i)=>`<button data-a="mood" data-id="${i+1}" data-av="${a.id}">${m}</button>`).join("")}</div>`}}
+    if(a.ans){const r=typeof a.ans==="object"?a.ans:{animo:a.ans};b=`Anotado: ${SURVEY.filter(q=>r[q.k]!=null&&q.dim).map(q=>`${q.dim.toLowerCase()} ${optTxt(q,r[q.k]).toLowerCase()}`).join(" · ")}. Lo ves en tu semana.`;extra=`<button class="link" data-a="tab" data-id="semana">Ver mi semana</button>`}
+    else{b="Terminó tu turno. Contanos cómo saliste de la cancha.";extra=`<button class="btn line" style="margin-top:10px" data-a="svopen" data-av="${a.id}">Responder</button>`}}
   else if(a.id==="join"){h="Martín se sumó a tu turno de mañana";b=`Miércoles 08:00, Club Tacurú. ${isIn(t1)?(free(t1)?`Faltan ${free(t1)} para completar.`:"El turno está completo."):"Ya no estás en este turno."}`;extra=`<button class="link" data-a="turno" data-id="1">Ver turno</button>`}
   else if(a.id==="padr"){h="Club Tacurú busca padrino";b=`Jueves 3, 08:00. ${t2.ppl.filter(x=>!isMe(x)).length} principiantes necesitan a alguien De la casa para completar.`;extra=`<button class="link" data-a="turno" data-id="2">${isIn(t2)?"Ver turno":"Ver y apadrinar"}</button>`}
   else if(a.id==="inv"){h="Lu te invitó a jugar";
@@ -1040,7 +1285,7 @@ function avisoHTML(a){
     <p class="small mut" style="margin-top:3px">${b}</p>${extra}</div></div>`;
 }
 function vAvisos(){
-  const hoy=S.av.filter(a=>a.sec==="hoy"),sem=S.av.filter(a=>a.sec==="semana"),un=S.av.some(a=>a.un);
+  const vis=S.av.filter(avVisible),hoy=vis.filter(a=>a.sec==="hoy"),sem=vis.filter(a=>a.sec==="semana"),un=vis.some(a=>a.un);
   return `<div class="pad tight">
    <div class="between" style="align-items:center"><h1 class="t">Avisos</h1><div class="row" style="gap:8px">${un?`<button class="link" style="font-weight:500;font-size:14px" data-a="readall">Marcar como leídos</button>`:""}${meBtn()}</div></div>
    ${hoy.length?`<section><h2 class="xs" style="margin:0;font-weight:600;color:var(--mut)">Hoy</h2>${hoy.map(avisoHTML).join("")}</section>`:""}
@@ -1146,14 +1391,15 @@ document.addEventListener("click",e=>{
    case "replno":E(T()).repl=0;render();break;
    case "menu":if(MODE==="club"){S.menu=!S.menu;render()}else if($("#accmenu").hidden)openMenu(el);else closeMenu();break;
    case "menuclose":closeMenu();if(S.menu){S.menu=false;render()}break;
-   case "acc":switchAcc(id);break;
+   case "acc":switchAcc(id);document.body.classList.remove("demo-open");break;
+   case "demo":{const o=document.body.classList.toggle("demo-open");$("#demoBtn").setAttribute("aria-expanded",o);break}
    case "resetask":S.resetAsk=true;render();break;
    case "resetno":S.resetAsk=false;render();break;
    case "resetok":DB=seedDB();CL=DB.shared.cl;S.resetAsk=false;S.menu=false;render(true);toast("Volvieron los datos de ejemplo.");break;
    case "logout":SIGNED=false;MODE="jugador";S.menu=false;closeMenu();render(true);break;
    case "theme":setTheme(id);if(MODE==="club")render();else $("#accmenu").innerHTML=menuHTML();break;
    case "finv":{S.fInvited=[...(S.fInvited||[]),id];const f=S.fijos.find(x=>x.id===id);render();toast(`Le mandamos a ${f.grupo} el link para pasar su turno fijo a la app.`);break}
-   case "invsin":{S.invited=[...(S.invited||[]),id];const s=STATS.sin.find(x=>x.n===id);render();toast(`Le avisamos a ${first(s.con[0])} para que invite a ${first(id)} a su próximo turno.`);break}
+   case "invsin":{S.invited=[...(S.invited||[]),id];const s=STATS_BY[CV].sin.find(x=>x.n===id);render();toast(`Le avisamos a ${first(s.con[0])} para que invite a ${first(id)} a su próximo turno.`);break}
    case "gshift":S.gdate=shiftDay(S.gdate,+id);render();break;
    case "closeturno":{
     const t=T(),us=t.ppl.filter(x=>x.uid);
@@ -1161,7 +1407,7 @@ document.addEventListener("click",e=>{
     S.turnos=S.turnos.filter(x=>x!==t);
     const g=S.grid.find(x=>x.tid===t.id);if(g){g.st="pub";delete g.tid}
     render();toast(us.length?`Turno cerrado. A ${andList(us.map(x=>first(pname(x))))} ${us.length>1?"les llegó el aviso para contar cómo se sintieron":"le llegó el aviso para contar cómo se sintió"}.`:"Turno cerrado.");break}
-   case "ctab":S.ctab=id;render();break;
+   case "ctab":S.ctab=id;render();pushNav();break;
    case "fedit":S.fEdit=id;S.fDel=null;render();break;
    case "fdel":S.fDel=id;S.fEdit=null;render();break;
    case "fcancel":S.fEdit=S.fDel=null;render();break;
@@ -1179,6 +1425,14 @@ document.addEventListener("click",e=>{
    case "join":join(T());break;
    case "seg":S.seg=id;render();break;
    case "ntab":S.nivelTab=id;render();break;
+   case "config":S.hdraft=null;closeMenu();go("config");break;
+   case "hsrc":S.hdraft.src=id;render();break;
+   case "hslot":{const [d,f]=id.split("|"),D=S.hdraft.days,l=D[d];D[d]=l.includes(f)?l.filter(x=>x!==f):FRANJAS.filter(x=>x===f||l.includes(x));render();break}
+   case "hday":{const D=S.hdraft.days;D[id]=D[id].length===FRANJAS.length?[]:[...FRANJAS];render();break}
+   case "hrow":{const D=S.hdraft.days,all=WD.every(d=>D[d].includes(id));WD.forEach(d=>{D[d]=all?D[d].filter(x=>x!==id):FRANJAS.filter(x=>x===id||D[d].includes(x))});render();break}
+   case "calconn":case "calsync":{const h=S.hdraft;h.cal=first(ME()).toLowerCase()+".demo@gmail.com";h.days=daysFrom(FRANJAS.filter(f=>!CAL_BUSY.includes(f)),FRANJAS);render();toast(a==="calconn"?"Calendario conectado. Armamos tu grilla con lo que tenés agendado: guardá la selección para usarla.":"Listo: volvimos a leer tu calendario.");break}
+   case "calno":S.hdraft.cal=null;S.hdraft.src="manual";render();toast("Desconectaste Google Calendar. Ajustá la grilla a mano y guardá la selección.");break;
+   case "hsave":S.horarios=JSON.parse(JSON.stringify(S.hdraft));render();toast("Guardamos tus horarios. Ya ves los turnos que entran en ellos.");break;
    case "wtab":S.wtab=id;render(true);break;
    case "did":{const t=TIPS[S.tipI%TIPS.length];S.today++;t.walk?S.addWalk+=t.min:S.addPausa+=t.min;S.tipI++;render();toast(`Anotado. Suma ${t.min} minutos a tu semana.`);break}
    case "organizar":S.org={key:null,cap:6,inv:[P("Pablo Ríos")]};go("organizar");break;
@@ -1199,7 +1453,15 @@ document.addEventListener("click",e=>{
    case "rmres":readRS();RS.splice(+id,1);drawResults();break;
    case "saveres":saveResults();break;
    case "close":closeSheet();break;
-   case "mood":{const m=S.av.find(x=>x.id===el.dataset.av);m.ans=+id;m.un=0;S.mood.push([+id,"1 dic"]);render();toast(`Anotado: ${MOODS[id-1].toLowerCase()}.`);break}
+   case "sv":{const [k,v]=id.split("|");S.survey=S.survey||{};const d=S.survey[el.dataset.av]=S.survey[el.dataset.av]||{};d[k]=+v;render();
+    // Al elegir, pasa sola a la siguiente pregunta; en la última espera a "Enviar".
+    if(S.svStep<SURVEY.length-1){const st=S.svStep;setTimeout(()=>{if(S.view==="encuesta"&&S.svStep===st){S.svStep++;render(true)}},260)}break}
+   case "svopen":S.svAv=el.dataset.av;S.svStep=0;go("encuesta");break;
+   case "svnext":S.svStep++;render(true);break;
+   case "svprev":S.svStep=Math.max(0,S.svStep-1);render(true);break;
+   case "svclose":go("avisos");break;
+   case "svsend":{const av=S.av.find(x=>x.id===el.dataset.av),d=(S.survey||{})[av.id];if(!d||!SURVEY.every(q=>d[q.k]!=null))break;
+    av.ans={...d};av.un=0;S.mood.push([EMO_SCORE[d.emo-1],"1 dic"]);S.wb.push({f:"1 dic",...d});delete S.survey[av.id];S.svStep=SURVEY.length;render(true);break}
    case "invno":{const v=S.av.find(x=>x.id==="inv");v.no=1;v.un=0;render();break}
    case "readall":S.av.forEach(x=>x.un=0);render();break;
   }
@@ -1211,8 +1473,8 @@ document.addEventListener("change",e=>{
   else if(a==="optp"){S.opt.paleta=e.target.checked;render()}
   else if(a==="price"){
     const v=Math.round(+e.target.value);
-    if(!(v>=1000)){e.target.value=CL.tac[e.target.dataset.id];toast("El precio tiene que ser de al menos $1.000.");return}
-    CL.tac[e.target.dataset.id]=v;render();toast(`Precio actualizado. En la app, un turno de 4 queda en ${ars(v/4)} por persona.`);
+    if(!(v>=1000)){e.target.value=CL[CV][e.target.dataset.id];toast("El precio tiene que ser de al menos $1.000.");return}
+    CL[CV][e.target.dataset.id]=v;render();toast(`Precio actualizado. En la app, un turno de 4 queda en ${ars(v/4)} por persona.`);
   }
   else if(a==="cat"){S.cat=e.target.value;toast(e.target.value?`Categoría: ${e.target.value}.ª. Te armamos partidos parejos.`:"Te ayudamos a encontrar tu categoría después de unos partidos.")}
 });
@@ -1223,16 +1485,16 @@ document.addEventListener("submit",e=>{
     const baja=Math.round(+$("#pr-baja").value),alta=Math.round(+$("#pr-alta").value),from=$("#pr-desde").value,who=$("#pr-who").value,err=m=>{$("#prErr").textContent=m};
     if(!(baja>=1000)||!(alta>=1000))return err("Los dos precios tienen que ser de al menos $1.000.");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||from<TODAY)return err("Elegí una fecha desde hoy en adelante.");
-    if(baja===CL.tac.baja&&alta===CL.tac.alta&&from===TODAY)return err("Los precios son iguales a los vigentes.");
-    S.prices.push({id:"p"+Date.now(),at:"1 dic 2026 · 18:00",from,who,baja,alta});
-    if(from===TODAY){CL.tac.baja=baja;CL.tac.alta=alta}
+    if(baja===CL[CV].baja&&alta===CL[CV].alta&&from===TODAY)return err("Los precios son iguales a los vigentes.");
+    S.prices.push({id:"p"+Date.now(),club:CV,at:"1 dic 2026 · 18:00",from,who,baja,alta});
+    if(from===TODAY){CL[CV].baja=baja;CL[CV].alta=alta}
     render();toast(from===TODAY?`Precio actualizado. En la app, un turno de 4 en baja demanda queda en ${ars(baja/4)} por persona.`:`Cambio programado para el ${longDate(from)}. Hasta entonces sigue el precio actual.`);return;
   }
   if(fm==="fnew"||fm==="fedit"){
     e.preventDefault();const id=e.target.dataset.id,f=readFijo(fm==="fnew"?"new":id);
     const err=!f.grupo?"Escribí el nombre del grupo o de quien reserva.":fijoClash(f,id);
     if(err){if(fm==="fnew")$("#ferr").textContent=err;else toast(err);return}
-    if(fm==="fnew"){S.fijos.push({id:"f"+Date.now(),...f});toast(`Turno fijo cargado: ${f.grupo}, los ${f.dia.toLowerCase()} a las ${f.ini}.`)}
+    if(fm==="fnew"){S.fijos.push({id:"f"+Date.now(),club:CV,...f});toast(`Turno fijo cargado: ${f.grupo}, los ${f.dia.toLowerCase()} a las ${f.ini}.`)}
     else{Object.assign(S.fijos.find(x=>x.id===id),f);S.fEdit=null;toast("Turno fijo modificado.")}
     render();return;
   }
@@ -1251,13 +1513,14 @@ function setTheme(v){
   try{localStorage.setItem("pb-theme",v)}catch(e){}
 }
 function accList(skip){
-  return ACCOUNTS.filter(a=>a.id!==skip).map(a=>`<button class="acc" data-a="acc" data-id="${a.id}"><span class="av ${a.id==="club"?"app":"me"}">${esc(ini(a.name))}</span><span class="grow"><span class="tt">${esc(a.name)}</span><span class="sub">${a.sub}</span></span></button>`).join("");
+  return ACCOUNTS.filter(a=>a.id!==skip).map(a=>`<button class="acc" data-a="acc" data-id="${a.id}"><span class="av ${a.club?"app":"me"}">${esc(ini(a.name))}</span><span class="grow"><span class="tt">${esc(a.name)}</span><span class="sub">${a.sub}</span></span></button>`).join("");
 }
 function menuHTML(){
   const a=CUR();
   return `<div class="between" style="align-items:center"><h2 class="s" id="sheetTitle" style="font-size:20px">${esc(a.name)}</h2><button class="btn ghost" data-a="menuclose">Cerrar</button></div>
    <p class="small mut" style="margin-top:-8px">${a.sub}</p>
    <h3 class="s" style="font-size:16px">Cambiar de cuenta</h3><div>${accList(a.id)}</div>
+   ${MODE==="club"?"":`<button class="btn line full" data-a="config">Configuración: horarios libres</button>`}
    <h3 class="s" style="font-size:16px">Tema</h3>
    <div class="seg three" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button aria-pressed="${THEME===k}" data-a="theme" data-id="${k}">${l}</button>`).join("")}</div>
    ${MODE==="club"?(S.resetAsk?`<p class="small">Se borra todo lo que se hizo en la demo, para todas las cuentas, y vuelven los datos de ejemplo.</p><button class="btn danger solid full" data-a="resetok">Restaurar</button><button class="btn ghost full" data-a="resetno">Cancelar</button>`:`<button class="btn line full" data-a="resetask">Restaurar datos de ejemplo</button>`):""}
@@ -1273,21 +1536,27 @@ function closeMenu(){$("#accmenu").hidden=true;document.querySelectorAll('[data-
 function switchAcc(id){
   SIGNED=true;S.menu=false;closeMenu();closeSheet();
   try{localStorage.setItem("pb-acc",id)}catch(e){}
-  if(id==="club"){MODE="club";render(true);return}
+  const ac=accOf(id);if(ac&&ac.club){MODE="club";CV=ac.club;S.menu=false;render(true);return}
   MODE="jugador";CURU=id;S.opt={voucher:false,paleta:false};go("inicio");
 }
+const LOGO=sz=>`<svg class="logo" width="${sz}" height="${sz}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="68" fill="#8DA38B"/><path class="lb" d="M44 72 C70 92 70 108 44 128 M156 72 C130 92 130 108 156 128" stroke-width="5"/><polyline class="lb" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="20"/><polyline class="ll" points="8,104 62,104 74,80 90,134 106,58 120,122 132,104 192,104" stroke-width="10"/></svg>`;
 function vOut(){
-  return `<div class="pad"><div><p class="eyebrow">Pádel en tus horarios libres</p><h1 class="t" style="margin-top:2px">Padel Balance</h1></div>
+  return `<div class="pad"><div><p class="eyebrow">Pádel en tus horarios libres</p><h1 class="t brand" style="margin-top:2px">${LOGO(40)}Padel Balance</h1></div>
    <p style="font-size:16px">Cerraste sesión.</p>
    <section><h2 class="s" style="margin-bottom:4px">Iniciar sesión como</h2>${accList()}</section></div>`;
 }
 try{const t=localStorage.getItem("pb-theme");if(t)setTheme(t)}catch(e){}
 /* Sincronización con la API. Sin API (por ejemplo, en la vista previa) la demo funciona sola en el navegador. */
 let ONLINE=false,VER=0,SAVED="",saving=null,queued=false;
+// En GitHub Pages la API está en otro dominio (Cloud Run); en Cloud Run es el mismo.
+const APP_URL="https://padel-balance-3kcu3qpm7a-rj.a.run.app";
+const PRESENT=/github\.io$/.test(location.hostname)||location.hash==="#presentacion";
+const API=/github\.io$/.test(location.hostname)?APP_URL+"/":"";
 const snap=()=>JSON.stringify(DB);
 function applyRemote(r){
   const seed=seedDB();
-  DB={shared:r.shared||seed.shared,users:{...seed.users,...(r.users||{})}};
+  const users={};for(const k of Object.keys(seed.users))users[k]={...seed.users[k],...((r.users||{})[k]||{})};
+  DB={shared:r.shared||seed.shared,users};
   CL=DB.shared.cl;VER=r.version;SAVED=snap();
 }
 // Guarda en segundo plano lo que cambió. Si otra persona guardó antes, trae lo último y avisa.
@@ -1297,7 +1566,7 @@ function queueSave(){
   saving=(async()=>{
     const body=snap();
     try{
-      const r=await fetch("api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({version:VER,...DB})});
+      const r=await fetch(API+"api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({version:VER,...DB})});
       const j=await r.json();
       if(r.status===409){applyRemote(j);render();toast("Alguien cambió los datos al mismo tiempo. Ya ves lo último: si hacía falta, repetí la acción.")}
       else if(r.ok){VER=j.version;SAVED=body}
@@ -1310,7 +1579,7 @@ function queueSave(){
 async function poll(){
   if(saving||document.hidden||snap()!==SAVED)return;
   try{
-    const r=await fetch(`api/state?since=${VER}`,{cache:"no-store"});if(!r.ok)return;
+    const r=await fetch(`${API}api/state?since=${VER}`,{cache:"no-store"});if(!r.ok)return;
     const j=await r.json();if(!j.changed||saving||snap()!==SAVED)return;
     applyRemote(j);
     const a=document.activeElement,busy=(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||!$("#sheet").hidden||!$("#accmenu").hidden;
@@ -1318,17 +1587,21 @@ async function poll(){
   }catch(e){}
 }
 async function boot(){
+  if(PRESENT){
+    document.body.classList.add("present");$("#side").hidden=false;$("#demoBtn").hidden=false;
+    try{if(window.QRCode)new QRCode($("#qr"),{text:APP_URL,width:200,height:200,colorDark:"#2E3D4D",colorLight:"#FBF9F6"})}catch(e){}
+  }
   let acc=null;try{acc=localStorage.getItem("pb-acc")}catch(e){}
   if(/\/club\/?$/.test(location.pathname)||location.hash==="#club")acc="club";
-  if(acc==="club")MODE="club";else if(PROF[acc])CURU=acc;
+  const ac=accOf(acc);if(ac&&ac.club){MODE="club";CV=ac.club}else if(PROF[acc])CURU=acc;
   DB=seedDB();CL=DB.shared.cl;
   sc.innerHTML='<div class="pad"><p class="mut">Cargando…</p></div>';
   try{
-    const r=await fetch("api/state",{cache:"no-store",signal:AbortSignal.timeout(5000)});
+    const r=await fetch(API+"api/state",{cache:"no-store",signal:AbortSignal.timeout(5000)});
     const j=r.ok&&/json/.test(r.headers.get("content-type")||"")?await r.json():null;
     if(j&&typeof j.version==="number"){ONLINE=true;if(j.shared)applyRemote(j);else VER=j.version}
   }catch(e){}
-  render(true);
+  render(true);try{history.replaceState(navState(),"")}catch(e){}
   if(ONLINE)setInterval(poll,4000);
 }
 boot();
